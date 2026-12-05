@@ -1,0 +1,242 @@
+"""``vigia.llm.client`` — the single entry point for LLM calls (CLAUDE.md §2.2).
+
+Guarantees enforced here:
+
+* INV-2: no tools / function calling; output constrained by JSON Schema (guided decoding) and validated with Pydantic.
+  An invalid output is discarded and recorded as ``claim_rejected``.
+* INV-10: time and token budgets. Exceeding them raises :class:`LLMBudgetExceeded`; callers must route the case to
+  the human queue and never fall back to a default action.
+* R6: every call produces an :class:`LLMCallRecord` (model, digest, seed, temperature, tokens, latency, hashes).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import time
+import uuid
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Literal
+
+import httpx
+import structlog
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from vigia.config import LLMBackendName, LLMRole, VigiaConfig
+from vigia.llm.backends import BackendRequest, BackendResponse, ChatTurn, LLMBackend, make_backend
+from vigia.schemas.base import LLMOutput
+
+log = structlog.get_logger("vigia.llm")
+
+Outcome = Literal["ok", "claim_rejected", "budget_exceeded", "backend_error"]
+
+
+class ChatMessage(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    role: Literal["system", "user", "assistant"]
+    content: str
+
+
+class LLMCallRecord(BaseModel):
+    """Reproducibility record of one LLM call (later appended to the audit chain, INV-8)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    call_id: uuid.UUID = Field(default_factory=uuid.uuid4)
+    ts: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    role: LLMRole
+    backend: LLMBackendName
+    model: str
+    model_digest: str | None
+    seed: int
+    temperature: float
+    max_tokens: int
+    schema_name: str
+    schema_sha256: str
+    prompt_sha256: str
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+    latency_ms: float
+    outcome: Outcome
+    error: str | None = None
+
+
+class LLMError(Exception):
+    """Base error. Always carries the call record so it can be audited."""
+
+    def __init__(self, message: str, record: LLMCallRecord) -> None:
+        super().__init__(message)
+        self.record = record
+
+
+class LLMValidationError(LLMError):
+    """Output did not validate against the schema (``claim_rejected``)."""
+
+    def __init__(self, message: str, record: LLMCallRecord, raw_output: str) -> None:
+        super().__init__(message, record)
+        self.raw_output = raw_output
+
+
+class LLMBudgetExceeded(LLMError):
+    """Time or token budget exhausted (INV-10: route to the human queue)."""
+
+
+class LLMBackendError(LLMError):
+    """Transport or server error (INV-10: route to the human queue)."""
+
+
+@dataclass(frozen=True, slots=True)
+class StructuredResult[T: LLMOutput]:
+    value: T
+    record: LLMCallRecord
+    raw_output: str
+
+
+@dataclass(slots=True)
+class TokenBudget:
+    """Cumulative token budget, e.g. per alert (``llm_budget.max_tokens_per_alert``)."""
+
+    limit: int
+    used: int = 0
+
+    @property
+    def remaining(self) -> int:
+        return max(self.limit - self.used, 0)
+
+    def charge(self, tokens: int) -> None:
+        self.used += max(tokens, 0)
+
+
+def _sha256_json(obj: object) -> str:
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+Recorder = Callable[[LLMCallRecord], None]
+
+
+class LLMClient:
+    """Structured-output LLM client. Construct one per process and reuse it."""
+
+    def __init__(
+        self,
+        config: VigiaConfig,
+        *,
+        backend: LLMBackend | None = None,
+        http: httpx.AsyncClient | None = None,
+        recorder: Recorder | None = None,
+    ) -> None:
+        self._config = config
+        self._owns_http = http is None and backend is None
+        self._http = http or httpx.AsyncClient(timeout=config.llm.request_timeout_s)
+        self._backend = backend or make_backend(config.llm.backend, self._http)
+        self._recorder = recorder
+
+    async def aclose(self) -> None:
+        if self._owns_http:
+            await self._http.aclose()
+
+    async def __aenter__(self) -> LLMClient:
+        return self
+
+    async def __aexit__(self, *exc: object) -> None:
+        await self.aclose()
+
+    def model_for(self, role: LLMRole) -> str:
+        return self._config.llm.active.models[role]
+
+    async def structured[T: LLMOutput](
+        self,
+        role: LLMRole,
+        messages: Sequence[ChatMessage],
+        schema: type[T],
+        *,
+        seed: int | None = None,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
+        timeout_s: float | None = None,
+        token_budget: TokenBudget | None = None,
+    ) -> StructuredResult[T]:
+        """Run one schema-constrained completion and return the validated object.
+
+        Raises :class:`LLMValidationError`, :class:`LLMBudgetExceeded` or :class:`LLMBackendError`;
+        it never returns an unvalidated value.
+        """
+        if not issubclass(schema, LLMOutput):  # INV-2: only strict LLM output schemas
+            raise TypeError("schema must subclass vigia.schemas.LLMOutput")
+        if not messages:
+            raise ValueError("messages must not be empty")
+
+        llm_cfg = self._config.llm
+        budget_cfg = self._config.llm_budget
+        settings = llm_cfg.active
+        json_schema = schema.model_json_schema()
+        cap = budget_cfg.max_tokens_per_alert if token_budget is None else token_budget.remaining
+        request = BackendRequest(
+            model=settings.models[role],
+            messages=tuple(ChatTurn(m.role, m.content) for m in messages),
+            json_schema=json_schema,
+            schema_name=schema.__name__,
+            seed=llm_cfg.default_seed if seed is None else seed,
+            temperature=llm_cfg.default_temperature if temperature is None else temperature,
+            max_tokens=min(max_tokens or cap, cap),
+        )
+        deadline = min(timeout_s or budget_cfg.deliberative_timeout_s, budget_cfg.deliberative_timeout_s)
+
+        def record(
+            outcome: Outcome, latency_ms: float, resp: BackendResponse | None, error: str | None
+        ) -> LLMCallRecord:
+            rec = LLMCallRecord(
+                role=role,
+                backend=llm_cfg.backend,
+                model=request.model,
+                model_digest=resp.model_digest if resp else None,
+                seed=request.seed,
+                temperature=request.temperature,
+                max_tokens=request.max_tokens,
+                schema_name=request.schema_name,
+                schema_sha256=_sha256_json(json_schema),
+                prompt_sha256=_sha256_json([[m.role, m.content] for m in request.messages]),
+                prompt_tokens=resp.prompt_tokens if resp else None,
+                completion_tokens=resp.completion_tokens if resp else None,
+                latency_ms=latency_ms,
+                outcome=outcome,
+                error=error,
+            )
+            if self._recorder is not None:
+                self._recorder(rec)
+            log.info("llm_call", **rec.model_dump(mode="json", exclude={"prompt_sha256", "schema_sha256"}))
+            return rec
+
+        if request.max_tokens <= 0:
+            rec = record("budget_exceeded", 0.0, None, "token budget exhausted before the call")
+            raise LLMBudgetExceeded("token budget exhausted", rec)
+
+        base_url = settings.base_url_for(role)
+        started = time.perf_counter()
+        try:
+            async with asyncio.timeout(deadline):
+                resp = await self._backend.chat(base_url, request)
+        except TimeoutError:
+            rec = record("budget_exceeded", (time.perf_counter() - started) * 1000, None, f"timeout after {deadline}s")
+            raise LLMBudgetExceeded(f"LLM call exceeded {deadline}s", rec) from None
+        except (httpx.HTTPError, KeyError, ValueError) as exc:
+            rec = record("backend_error", (time.perf_counter() - started) * 1000, None, f"{type(exc).__name__}: {exc}")
+            raise LLMBackendError(str(exc), rec) from exc
+        latency_ms = (time.perf_counter() - started) * 1000
+
+        if token_budget is not None:
+            token_budget.charge((resp.prompt_tokens or 0) + (resp.completion_tokens or 0))
+
+        try:
+            value = schema.model_validate_json(resp.content)
+        except ValidationError as exc:
+            rec = record("claim_rejected", latency_ms, resp, exc.json(include_input=False)[:2000])
+            log.warning("claim_rejected", call_id=str(rec.call_id), schema=request.schema_name)
+            raise LLMValidationError("LLM output failed schema validation", rec, resp.content) from exc
+
+        rec = record("ok", latency_ms, resp, None)
+        return StructuredResult(value=value, record=rec, raw_output=resp.content)

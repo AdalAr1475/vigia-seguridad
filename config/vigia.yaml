@@ -1,0 +1,36 @@
+# VIGÍA configuration. Every value is configurable; defaults follow CLAUDE.md §5.5.
+# Validated at load time by vigia.config.VigiaConfig (weights must sum to 1, ranges checked).
+
+weights_vuln: [0.25, 0.15, 0.25, 0.15, 0.20]   # w1..w5 of Eq. (1)
+weights_incident: [0.35, 0.40, 0.25]           # u1..u3 of Eq. (3)
+kappa: 3                                       # Eq. (2) saturation
+delta_t_hours: 24                              # Eq. (2) window
+theta_o: 0.5                                   # backward coupling threshold
+tau_abs: 0.6                                   # abstention threshold, Eq. (4)
+tau_level: {N0: 0.0, N1: 0.8}                  # Eq. (5) confidence per autonomy level
+k_adaptive: {initial: 1, escalated: 5, temperature: 0.7, tau_k: 0.75}
+ttl_minutes: {N1: 30}
+budget: {N1_global_per_10min: 10, N1_per_target_per_10min: 1}
+llm_budget: {deliberative_timeout_s: 60, max_tokens_per_alert: 8000}
+
+llm:
+  # Active backend; the env var VIGIA_LLM_BACKEND overrides it (ollama = profile cpu, vllm = profile gpu).
+  backend: ollama
+  request_timeout_s: 120          # hard HTTP timeout per call (the deliberative budget is enforced separately)
+  default_seed: 0
+  default_temperature: 0.0
+  backends:
+    ollama:
+      base_urls: {default: "http://llm:11434"}
+      models:
+        planner: "qwen3:8b"
+        extractor: "qwen3:8b"
+        adjudicator: "qwen2.5-coder:7b"
+        second_family: "llama3.1:8b"
+    vllm:
+      base_urls: {default: "http://llm:8000", adjudicator: "http://llm-coder:8000"}
+      models:
+        planner: "Qwen/Qwen3-8B-AWQ"
+        extractor: "Qwen/Qwen3-8B-AWQ"
+        adjudicator: "Qwen/Qwen2.5-Coder-7B-Instruct-AWQ"
+        second_family: "meta-llama/Llama-3.1-8B-Instruct"
