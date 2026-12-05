@@ -1,0 +1,54 @@
+"""INV-9 — Isolated lab: internal networks have no Internet egress; only profile `sync` jobs reach the Internet.
+
+Static checks run anywhere (they parse docker-compose.yml). The dynamic egress probe runs only inside the stack
+(`make test`, env VIGIA_IN_STACK=1) because on the host the Internet is reachable by design.
+F1 adds `lab_target` (internal: true, bridge br-lab) checks and probes from the lab containers.
+"""
+
+from __future__ import annotations
+
+import os
+import socket
+
+import pytest
+
+from compose_model import load_compose, service_networks, service_profiles
+
+pytestmark = pytest.mark.invariant("INV-9")
+
+EGRESS_NETWORKS = {"egress"}
+
+
+def test_every_network_except_egress_is_internal() -> None:
+    networks = load_compose()["networks"]
+    for name, spec in networks.items():
+        if name in EGRESS_NETWORKS:
+            continue
+        assert (spec or {}).get("internal") is True, f"network {name!r} must be internal: true"
+
+
+def test_only_sync_profile_services_touch_egress() -> None:
+    for name, svc in load_compose()["services"].items():
+        if service_networks(svc) & EGRESS_NETWORKS:
+            assert service_profiles(svc) == {"sync"}, f"{name} is on an egress network outside profile sync"
+
+
+def test_sync_jobs_are_not_on_internal_networks() -> None:
+    for name, svc in load_compose()["services"].items():
+        if "sync" in service_profiles(svc):
+            assert service_networks(svc) <= EGRESS_NETWORKS, f"sync job {name} must not bridge into internal networks"
+
+
+def test_no_service_uses_host_network_except_allowed() -> None:
+    allowed = {"suricata"}  # CLAUDE.md §2.1: Suricata sniffs br-lab from the host namespace (sensor only)
+    for name, svc in load_compose()["services"].items():
+        if svc.get("network_mode") == "host":
+            assert name in allowed, f"{name} must not use network_mode: host"
+
+
+@pytest.mark.skipif(os.environ.get("VIGIA_IN_STACK") != "1", reason="dynamic probe runs only inside the core network")
+@pytest.mark.parametrize(("host", "port"), [("1.1.1.1", 443), ("8.8.8.8", 53), ("hub.docker.com", 443)])
+def test_core_network_has_no_internet_egress(host: str, port: int) -> None:
+    # Any OSError is a pass: unreachable network, DNS failure (gaierror) or timeout all mean "no egress".
+    with pytest.raises(OSError):  # noqa: PT011
+        socket.create_connection((host, port), timeout=3).close()

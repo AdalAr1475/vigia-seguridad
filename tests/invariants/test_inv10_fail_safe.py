@@ -1,0 +1,74 @@
+"""INV-10 — Fail safe: timeout, exhausted budget or LLM error never yields a value (callers route to the human queue).
+
+Covered from F0 at the LLM client layer: every failure mode raises, none returns a default object.
+F3/F4 extend it to the response pipeline (case lands in the human queue, no action executed).
+"""
+
+from __future__ import annotations
+
+import asyncio
+from typing import Literal
+
+import httpx
+import pytest
+
+from vigia.config import LLMRole, VigiaConfig
+from vigia.llm import ChatMessage, LLMClient, LLMError, TokenBudget
+from vigia.llm.backends import OllamaBackend
+from vigia.schemas import LLMOutput
+
+pytestmark = pytest.mark.invariant("INV-10")
+
+
+class Decision(LLMOutput):
+    playbook_id: Literal["pb-enrich", "pb-escalate"]
+
+
+MSGS = [ChatMessage(role="user", content="x")]
+
+
+def client_with(config: VigiaConfig, handler: object) -> LLMClient:
+    http = httpx.AsyncClient(transport=httpx.MockTransport(handler))  # type: ignore[arg-type]
+    return LLMClient(config, backend=OllamaBackend(http), http=http)
+
+
+async def _slow(_r: httpx.Request) -> httpx.Response:
+    await asyncio.sleep(1)
+    return httpx.Response(200, json={"message": {"content": '{"playbook_id":"pb-enrich"}'}})
+
+
+def _invalid(_r: httpx.Request) -> httpx.Response:
+    return httpx.Response(200, json={"message": {"content": '{"playbook_id":"pb-block-ip"}'}})
+
+
+def _error(_r: httpx.Request) -> httpx.Response:
+    return httpx.Response(503)
+
+
+def _down(_r: httpx.Request) -> httpx.Response:
+    raise httpx.ConnectError("connection refused")
+
+
+@pytest.mark.parametrize(
+    ("handler", "kwargs"), [(_slow, {"timeout_s": 0.05}), (_invalid, {}), (_error, {}), (_down, {})]
+)
+async def test_every_failure_raises_instead_of_returning_a_default(
+    config: VigiaConfig, handler: object, kwargs: dict[str, float]
+) -> None:
+    client = client_with(config, handler)
+    with pytest.raises(LLMError) as exc_info:
+        await client.structured(LLMRole.PLANNER, MSGS, Decision, **kwargs)
+    assert exc_info.value.record.outcome != "ok"
+
+
+async def test_exhausted_token_budget_raises_without_calling(config: VigiaConfig) -> None:
+    calls: list[httpx.Request] = []
+
+    def handler(r: httpx.Request) -> httpx.Response:
+        calls.append(r)
+        return httpx.Response(200, json={"message": {"content": '{"playbook_id":"pb-enrich"}'}})
+
+    client = client_with(config, handler)
+    with pytest.raises(LLMError):
+        await client.structured(LLMRole.PLANNER, MSGS, Decision, token_budget=TokenBudget(limit=0))
+    assert calls == []
