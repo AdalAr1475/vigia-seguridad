@@ -46,6 +46,12 @@ def test_no_service_uses_host_network_except_allowed() -> None:
             assert name in allowed, f"{name} must not use network_mode: host"
 
 
+def test_ollama_cloud_routing_disabled() -> None:
+    env = load_compose()["services"]["llm-cpu"]["environment"]
+    assert env.get("OLLAMA_NO_CLOUD") == "1"
+    assert env.get("OLLAMA_REMOTES") == ""
+
+
 @pytest.mark.skipif(os.environ.get("VIGIA_IN_STACK") != "1", reason="dynamic probe runs only inside the core network")
 @pytest.mark.parametrize(("host", "port"), [("1.1.1.1", 443), ("8.8.8.8", 53), ("hub.docker.com", 443)])
 def test_core_network_has_no_internet_egress(host: str, port: int) -> None:

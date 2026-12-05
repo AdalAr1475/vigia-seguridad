@@ -65,6 +65,8 @@ services:
       OLLAMA_KEEP_ALIVE: "10m"
       OLLAMA_CONTEXT_LENGTH: "8192"
       OLLAMA_NOPRUNE: "1"
+      OLLAMA_NO_CLOUD: "1"        # never route to Ollama cloud models (defense in depth on top of INV-9)
+      OLLAMA_REMOTES: ""
     volumes:
       - ollama_models:/root/.ollama
     networks:
@@ -138,6 +140,7 @@ services:
     entrypoint: ["/bin/sh", "/sync/ollama_pull.sh"]
     environment:
       MODELS: ${OLLAMA_MODELS_TO_PULL:-qwen3:8b qwen2.5-coder:7b llama3.1:8b}
+      OLLAMA_NOPRUNE: "1"         # keep partial downloads so an interrupted sync resumes
     volumes:
       - ollama_models:/root/.ollama
       - ./services/model_sync:/sync:ro
