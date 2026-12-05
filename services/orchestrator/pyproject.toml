@@ -1,0 +1,21 @@
+[project]
+name = "vigia"
+version = "0.1.0"
+description = "VIGÍA orchestrator: detection, response, coupling, policy and audit"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pydantic>=2.14.4,<3",
+    "httpx>=0.29,<0.30",
+    "pyyaml>=6.0.4,<7",
+    "psycopg[binary]>=3.3.9,<3.4",
+    "nats-py>=2.17,<3",
+    "structlog>=26.1,<27",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "vigia"
+module-root = "src"

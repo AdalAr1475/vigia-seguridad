@@ -1,0 +1,83 @@
+# VIGÍA — Makefile (run from Linux/WSL2 with Docker available)
+SHELL := /bin/bash
+.DEFAULT_GOAL := help
+
+PROFILE ?= cpu
+# GPU offload for the Ollama backend: auto-detected (override with NVIDIA=0|1)
+NVIDIA ?= $(shell nvidia-smi -L >/dev/null 2>&1 && echo 1 || echo 0)
+
+COMPOSE_FILES := -f docker-compose.yml
+ifeq ($(PROFILE)$(NVIDIA),cpu1)
+COMPOSE_FILES += -f docker-compose.nvidia.yml
+endif
+
+DC      := docker compose $(COMPOSE_FILES) --profile $(PROFILE)
+DC_ALL  := docker compose $(COMPOSE_FILES) --profile cpu --profile gpu --profile sync --profile test
+UV      := uv
+
+.PHONY: help env check-env up down ps logs sync-models sync-hf lint fmt typecheck test test-unit test-integration \
+        migrate sync-catalogs scan scenario inject e2e exp tables audit-verify
+
+help: ## List targets
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-18s %s\n", $$1, $$2}'
+
+env: ## Create .env with random secrets if it does not exist
+	@if [ -f .env ]; then echo ".env already exists (not overwritten)"; else \
+	  sed "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$$(openssl rand -hex 24)/" .env.example > .env && \
+	  chmod 600 .env && echo ".env created"; fi
+
+check-env:
+	@test -f .env || { echo "missing .env — run: make env"; exit 1; }
+
+up: check-env ## Start core services for PROFILE=cpu|gpu and wait until healthy
+	$(DC) up -d --wait --wait-timeout 600 postgres nats $(if $(filter gpu,$(PROFILE)),llm-gpu llm-gpu-coder,llm-cpu)
+	@$(DC) ps
+
+down: ## Stop everything (volumes are kept)
+	$(DC_ALL) down --remove-orphans
+
+ps: ## Service status
+	$(DC_ALL) ps
+
+logs: ## Follow logs (S=service)
+	$(DC_ALL) logs -f $(S)
+
+sync-models: check-env ## Download Ollama models (egress, profile sync)
+	docker compose -f docker-compose.yml --profile sync run --rm model-sync
+
+sync-hf: check-env ## Download pinned Hugging Face repos (egress, profile sync)
+	docker compose -f docker-compose.yml --profile sync run --rm hf-sync
+
+lint: ## ruff lint + format check + mypy --strict
+	$(UV) run ruff check .
+	$(UV) run ruff format --check .
+	$(UV) run mypy
+
+fmt: ## Auto-format
+	$(UV) run ruff format .
+	$(UV) run ruff check --fix .
+
+typecheck:
+	$(UV) run mypy
+
+test-unit: ## Unit + invariant tests on the host
+	$(UV) run pytest tests/unit tests/invariants
+
+test-integration: check-env ## Integration tests inside the core network
+	$(DC) --profile test build testrunner
+	$(DC) --profile test run --rm testrunner pytest tests/integration
+
+test: check-env ## unit + invariants + integration (inside the core network)
+	$(DC) --profile test build testrunner
+	$(DC) --profile test run --rm testrunner pytest tests/unit tests/invariants tests/integration
+
+# ---- Targets of later phases: fail loudly instead of pretending to work ----
+migrate:        ; @echo "make migrate: not implemented yet (phase F1)"; exit 2
+sync-catalogs:  ; @echo "make sync-catalogs: not implemented yet (phase F1)"; exit 2
+scan:           ; @echo "make scan: not implemented yet (phase F2)"; exit 2
+scenario:       ; @echo "make scenario: not implemented yet (phase F3)"; exit 2
+inject:         ; @echo "make inject: not implemented yet (phase F6)"; exit 2
+e2e:            ; @echo "make e2e: not implemented yet (phase F3)"; exit 2
+exp:            ; @echo "make exp: not implemented yet (phase F6)"; exit 2
+tables:         ; @echo "make tables: not implemented yet (phase F6)"; exit 2
+audit-verify:   ; @echo "make audit-verify: not implemented yet (phase F4)"; exit 2
