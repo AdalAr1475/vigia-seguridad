@@ -7,7 +7,9 @@ from vigia.llm.client import (
     LLMCallRecord,
     LLMClient,
     LLMError,
+    LLMModelLoadError,
     LLMValidationError,
+    ModelLoadRecord,
     StructuredResult,
     TokenBudget,
 )
@@ -19,7 +21,9 @@ __all__ = [
     "LLMCallRecord",
     "LLMClient",
     "LLMError",
+    "LLMModelLoadError",
     "LLMValidationError",
+    "ModelLoadRecord",
     "StructuredResult",
     "TokenBudget",
 ]

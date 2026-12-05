@@ -17,6 +17,7 @@ from vigia.llm import (
     LLMBudgetExceeded,
     LLMCallRecord,
     LLMClient,
+    LLMModelLoadError,
     LLMValidationError,
     TokenBudget,
 )
@@ -174,3 +175,37 @@ async def test_schema_must_be_strict_llm_output(config: VigiaConfig) -> None:
 def test_strip_think() -> None:
     assert strip_think('<think>\nreasoning\n</think>\n{"a":1}') == '{"a":1}'
     assert strip_think('{"a":1}') == '{"a":1}'
+
+
+async def test_ensure_loaded_sends_empty_generate_with_keep_alive(config: VigiaConfig) -> None:
+    seen: list[tuple[str, dict[str, Any]]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((request.url.path, json.loads(request.content)))
+        return httpx.Response(200, json={"done": True})
+
+    client = make_client(config, handler, [])
+    rec = await client.ensure_loaded(LLMRole.ADJUDICATOR)
+    assert rec.outcome == "ok"
+    assert rec.model == "qwen2.5-coder:7b"
+    assert seen == [("/api/generate", {"model": "qwen2.5-coder:7b", "keep_alive": "30m", "stream": False})]
+
+
+async def test_ensure_loaded_timeout_raises(config: VigiaConfig) -> None:
+    cfg = config.model_copy(update={"llm": config.llm.model_copy(update={"model_load_timeout_s": 0.05})})
+
+    async def slow(_r: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(1)
+        return httpx.Response(200, json={"done": True})
+
+    client = make_client(cfg, slow, [])  # type: ignore[arg-type]
+    with pytest.raises(LLMModelLoadError) as exc_info:
+        await client.ensure_loaded(LLMRole.PLANNER)
+    assert exc_info.value.record.outcome == "timeout"
+
+
+async def test_ensure_loaded_http_error_raises(config: VigiaConfig) -> None:
+    client = make_client(config, lambda _r: httpx.Response(404, json={"error": "model not found"}), [])
+    with pytest.raises(LLMModelLoadError) as exc_info:
+        await client.ensure_loaded(LLMRole.PLANNER)
+    assert exc_info.value.record.outcome == "backend_error"

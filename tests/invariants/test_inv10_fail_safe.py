@@ -13,7 +13,7 @@ import httpx
 import pytest
 
 from vigia.config import LLMRole, VigiaConfig
-from vigia.llm import ChatMessage, LLMClient, LLMError, TokenBudget
+from vigia.llm import ChatMessage, LLMClient, LLMError, LLMModelLoadError, TokenBudget
 from vigia.llm.backends import OllamaBackend
 from vigia.schemas import LLMOutput
 
@@ -72,3 +72,11 @@ async def test_exhausted_token_budget_raises_without_calling(config: VigiaConfig
     with pytest.raises(LLMError):
         await client.structured(LLMRole.PLANNER, MSGS, Decision, token_budget=TokenBudget(limit=0))
     assert calls == []
+
+
+@pytest.mark.parametrize("handler", [_error, _down])
+async def test_model_load_failure_raises(config: VigiaConfig, handler: object) -> None:
+    client = client_with(config, handler)
+    with pytest.raises(LLMModelLoadError) as exc_info:
+        await client.ensure_loaded(LLMRole.PLANNER)
+    assert exc_info.value.record.outcome == "backend_error"

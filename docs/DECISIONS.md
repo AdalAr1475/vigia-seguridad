@@ -74,6 +74,18 @@ unitarios también corren en el anfitrión con `uv`. Ningún servicio del núcle
 `meta-llama/Llama-3.1-8B-Instruct` en HF tiene `gated=manual`. En el perfil `cpu` se usa `llama3.1:8b` de la librería de Ollama
 (misma licencia Llama 3.1, sin token). En el perfil `gpu` requiere `HF_TOKEN`; sin él, RQ1–RQ4 de generalidad solo corren en `cpu`.
 
+## D-010 Precarga explícita de modelos fuera del presupuesto deliberativo — 2026-12-05
+**Contexto (medido).** En este equipo, con `qwen3:8b` en Q4 (24/37 capas en GPU, 37 % CPU / 63 % GPU), la carga en frío del modelo
+tardó 77,8 s mientras corría en paralelo una descarga de modelos; una llamada estructurada en caliente tardó 4,6–22 s
+(≈ 6–8 tokens/s). Con 6 GB de VRAM solo cabe un modelo a la vez, así que alternar planificador (`qwen3:8b`) y adjudicador
+(`qwen2.5-coder:7b`) fuerza recargas que por sí solas superan `deliberative_timeout_s = 60`.
+**Decisión.** `LLMClient.ensure_loaded(role)` precarga el modelo (Ollama: `POST /api/generate` sin prompt, con `keep_alive`) con su
+propio límite `llm.model_load_timeout_s = 300`; si falla o expira lanza `LLMModelLoadError` (INV-10: el caso va a la cola humana).
+Las tuberías llaman a `ensure_loaded` al empezar cada etapa y agrupan el trabajo por rol para minimizar los cambios de modelo.
+El presupuesto de 60 s se sigue aplicando a cada llamada deliberativa.
+**Consecuencias.** La carga se registra aparte (`model_load`) y RQ5 la reporta separada de la latencia de inferencia, sin ocultarla.
+Con el hardware de referencia (perfil `gpu`, dos servidores vLLM residentes) no hay recargas y `ensure_loaded` solo comprueba `/health`.
+
 ## Versiones fijadas (F0)
 | Pieza | Versión | Digest / revisión |
 |---|---|---|

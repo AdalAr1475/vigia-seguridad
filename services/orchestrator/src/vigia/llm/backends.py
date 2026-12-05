@@ -55,6 +55,8 @@ class LLMBackend(Protocol):
 
     async def chat(self, base_url: str, request: BackendRequest) -> BackendResponse: ...
 
+    async def ensure_loaded(self, base_url: str, model: str, keep_alive: str) -> None: ...
+
 
 def strip_think(text: str) -> str:
     """Remove ``<think>…</think>`` blocks some models emit before the JSON answer."""
@@ -122,6 +124,14 @@ class OllamaBackend:
             self._digests[key] = digest
         return self._digests[key]
 
+    async def ensure_loaded(self, base_url: str, model: str, keep_alive: str) -> None:
+        # Ollama docs: a generate request with an empty prompt loads the model into memory without inference.
+        # No HTTP timeout here: the caller bounds the load with asyncio (llm.model_load_timeout_s).
+        resp = await self._http.post(
+            f"{base_url}/api/generate", json={"model": model, "keep_alive": keep_alive, "stream": False}, timeout=None
+        )
+        resp.raise_for_status()
+
     async def chat(self, base_url: str, request: BackendRequest) -> BackendResponse:
         resp = await self._http.post(f"{base_url}/api/chat", json=build_ollama_payload(request))
         resp.raise_for_status()
@@ -139,6 +149,12 @@ class VLLMBackend:
 
     def __init__(self, http: httpx.AsyncClient) -> None:
         self._http = http
+
+    async def ensure_loaded(self, base_url: str, model: str, keep_alive: str) -> None:
+        # vLLM keeps its model resident; readiness is the health endpoint.
+        del model, keep_alive
+        resp = await self._http.get(f"{base_url}/health")
+        resp.raise_for_status()
 
     async def chat(self, base_url: str, request: BackendRequest) -> BackendResponse:
         resp = await self._http.post(f"{base_url}/v1/chat/completions", json=build_vllm_payload(request))

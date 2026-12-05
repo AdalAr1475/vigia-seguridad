@@ -89,6 +89,28 @@ class LLMBackendError(LLMError):
     """Transport or server error (INV-10: route to the human queue)."""
 
 
+class ModelLoadRecord(BaseModel):
+    """Record of an explicit model (pre)load. Load time is reported separately from inference latency (D-010)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    ts: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    role: LLMRole
+    backend: LLMBackendName
+    model: str
+    seconds: float
+    outcome: Literal["ok", "timeout", "backend_error"]
+    error: str | None = None
+
+
+class LLMModelLoadError(Exception):
+    """Model could not be loaded in ``llm.model_load_timeout_s`` (INV-10: route to the human queue)."""
+
+    def __init__(self, message: str, record: ModelLoadRecord) -> None:
+        super().__init__(message)
+        self.record = record
+
+
 @dataclass(frozen=True, slots=True)
 class StructuredResult[T: LLMOutput]:
     value: T
@@ -147,6 +169,38 @@ class LLMClient:
 
     def model_for(self, role: LLMRole) -> str:
         return self._config.llm.active.models[role]
+
+    async def ensure_loaded(self, role: LLMRole) -> ModelLoadRecord:
+        """Load the model of ``role`` before a batch of budgeted calls (D-010).
+
+        Bounded by ``llm.model_load_timeout_s``; on timeout or error raises :class:`LLMModelLoadError`.
+        """
+        llm_cfg = self._config.llm
+        model = llm_cfg.active.models[role]
+        started = time.perf_counter()
+
+        def done(outcome: Literal["ok", "timeout", "backend_error"], error: str | None) -> ModelLoadRecord:
+            rec = ModelLoadRecord(
+                role=role,
+                backend=llm_cfg.backend,
+                model=model,
+                seconds=time.perf_counter() - started,
+                outcome=outcome,
+                error=error,
+            )
+            log.info("model_load", **rec.model_dump(mode="json"))
+            return rec
+
+        try:
+            async with asyncio.timeout(llm_cfg.model_load_timeout_s):
+                await self._backend.ensure_loaded(llm_cfg.active.base_url_for(role), model, llm_cfg.keep_alive)
+        except TimeoutError:
+            rec = done("timeout", f"load exceeded {llm_cfg.model_load_timeout_s}s")
+            raise LLMModelLoadError(rec.error or "timeout", rec) from None
+        except httpx.HTTPError as exc:
+            rec = done("backend_error", f"{type(exc).__name__}: {exc}")
+            raise LLMModelLoadError(str(exc), rec) from exc
+        return done("ok", None)
 
     async def structured[T: LLMOutput](
         self,

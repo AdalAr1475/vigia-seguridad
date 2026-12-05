@@ -37,6 +37,8 @@ def live_config() -> VigiaConfig:
 async def test_planner_model_structured_call(live_config: VigiaConfig) -> None:
     records: list[LLMCallRecord] = []
     async with LLMClient(live_config, recorder=records.append) as client:
+        load = await client.ensure_loaded(LLMRole.EXTRACTOR)  # D-010: load outside the deliberative budget
+        assert load.outcome == "ok"
         result = await client.structured(
             LLMRole.EXTRACTOR,
             [
@@ -64,6 +66,8 @@ async def test_planner_model_structured_call(live_config: VigiaConfig) -> None:
 
 async def test_adjudicator_model_structured_call(live_config: VigiaConfig) -> None:
     async with LLMClient(live_config) as client:
+        load = await client.ensure_loaded(LLMRole.ADJUDICATOR)  # D-010
+        assert load.outcome == "ok"
         result = await client.structured(
             LLMRole.ADJUDICATOR,
             [

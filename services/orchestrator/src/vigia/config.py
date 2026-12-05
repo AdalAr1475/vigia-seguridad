@@ -82,6 +82,8 @@ class BackendSettings(_Strict):
 class LLMSettings(_Strict):
     backend: LLMBackendName
     request_timeout_s: float = Field(gt=0)
+    model_load_timeout_s: float = Field(gt=0)
+    keep_alive: str = Field(pattern=r"^-?\d+[smh]?$")
     default_seed: int = 0
     default_temperature: float = Field(ge=0.0, le=2.0)
     backends: dict[LLMBackendName, BackendSettings]

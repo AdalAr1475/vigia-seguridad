@@ -17,6 +17,8 @@ llm:
   # Active backend; the env var VIGIA_LLM_BACKEND overrides it (ollama = profile cpu, vllm = profile gpu).
   backend: ollama
   request_timeout_s: 120          # hard HTTP timeout per call (the deliberative budget is enforced separately)
+  model_load_timeout_s: 300       # explicit preload bound (D-010); load time is recorded apart from inference
+  keep_alive: "30m"               # how long the server keeps a loaded model resident
   default_seed: 0
   default_temperature: 0.0
   backends:
