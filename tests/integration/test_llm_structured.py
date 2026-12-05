@@ -8,7 +8,7 @@ import pytest
 from pydantic import Field
 
 from vigia.config import LLMRole, VigiaConfig, load_config
-from vigia.llm import ChatMessage, LLMCallRecord, LLMClient
+from vigia.llm import ChatMessage, LLMCallRecord, LLMClient, LLMValidationError
 from vigia.schemas import LLMOutput
 
 pytestmark = pytest.mark.integration
@@ -25,7 +25,12 @@ class Extraction(LLMOutput):
 
 
 class Adjudication(LLMOutput):
+    # Closed values as enums: Ollama 0.40.21 guided decoding enforces enums but not `pattern` (D-011).
     verdict: Literal["vulnerable", "not_vulnerable", "undetermined"]
+    cwe: Literal["CWE-89", "CWE-79", "CWE-78", "CWE-22", "CWE-502", "CWE-798", "CWE-918", "CWE-611"]
+
+
+class PatternOnly(LLMOutput):
     cwe: str = Field(pattern=r"^CWE-\d{1,4}$")
 
 
@@ -81,3 +86,26 @@ async def test_adjudicator_model_structured_call(live_config: VigiaConfig) -> No
         )
     assert isinstance(result.value, Adjudication)
     assert result.record.outcome == "ok"
+
+
+async def test_constraints_not_enforced_by_server_are_enforced_by_pydantic(live_config: VigiaConfig) -> None:
+    """INV-2 against the real server: a value outside the schema never comes back as a validated object."""
+    async with LLMClient(live_config) as client:
+        await client.ensure_loaded(LLMRole.ADJUDICATOR)
+        try:
+            result = await client.structured(
+                LLMRole.ADJUDICATOR,
+                [
+                    ChatMessage(role="system", content="Name the CWE with its full title. Answer only with JSON."),
+                    ChatMessage(role="user", content='os.system("ping " + request.args["host"])'),
+                ],
+                PatternOnly,
+                seed=0,
+                temperature=0.0,
+                max_tokens=128,
+            )
+        except LLMValidationError as exc:
+            # Both outcomes are acceptable (the model may or may not comply); pytest.raises would forbid success.
+            assert exc.record.outcome == "claim_rejected"  # noqa: PT017
+        else:
+            assert PatternOnly.model_validate(result.value.model_dump()) == result.value

@@ -86,6 +86,15 @@ El presupuesto de 60 s se sigue aplicando a cada llamada deliberativa.
 **Consecuencias.** La carga se registra aparte (`model_load`) y RQ5 la reporta separada de la latencia de inferencia, sin ocultarla.
 Con el hardware de referencia (perfil `gpu`, dos servidores vLLM residentes) no hay recargas y `ensure_loaded` solo comprueba `/health`.
 
+## D-011 Valores cerrados como `enum`; Pydantic es el validador final — 2026-12-05
+**Observado.** Con Ollama 0.40.21 y `qwen2.5-coder:7b`, un campo `{"type":"string","pattern":"^CWE-\\d{1,4}$"}` devolvió
+`"CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"`: la decodificación guiada no
+aplica `pattern`. Sí respeta la estructura, los campos requeridos y los `enum`. Pydantic rechazó la salida (`claim_rejected`), como exige INV-2.
+**Decisión.** En los esquemas que ve el LLM, todo valor de un conjunto cerrado (veredicto, CWE admisibles para la familia de la regla,
+`playbook_id`, tipo de IoC) se declara como `enum`. Las restricciones que la gramática no garantiza (`pattern`, longitudes, formatos)
+se mantienen en el modelo Pydantic, que es siempre el validador final. Un test de integración contra el servidor real comprueba que
+una restricción no aplicada por el servidor nunca produce un objeto sin validar.
+
 ## Versiones fijadas (F0)
 | Pieza | Versión | Digest / revisión |
 |---|---|---|
