@@ -1,0 +1,186 @@
+# VIGÍA — Docker Compose
+# Profiles: cpu | gpu (LLM backend), sync (only egress), test (test runner).
+# Later phases add: lab, sensors, tools, obs.
+# All images pinned by digest (see docs/DECISIONS.md "Versiones fijadas").
+
+name: vigia
+
+x-hardening: &hardening
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+
+networks:
+  core:
+    internal: true          # no Internet egress (INV-9)
+  egress: {}                # only for profile `sync` jobs (D-004)
+
+volumes:
+  pgdata: {}
+  natsdata: {}
+  ollama_models: {}
+  hf_models: {}
+
+services:
+  # ---------------------------------------------------------------- data plane
+  postgres:
+    <<: *hardening
+    image: pgvector/pgvector:0.8.7-pg16-trixie@sha256:c28c0b700f3f1b5eec14082b31ad6e7c8a566d14386323609c615315e7c0ffc8
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?run make env}
+      POSTGRES_USER: ${POSTGRES_USER:?run make env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [core]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  nats:
+    <<: *hardening
+    image: nats:2.15.3-alpine@sha256:558394a23dd3c36f2d3a64b51865fd09908010e80a542cea5e75c2af543ed62a
+    command: ["--name", "vigia-nats", "-js", "-sd", "/data", "-m", "8222"]
+    volumes:
+      - natsdata:/data
+    networks: [core]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O-", "http://127.0.0.1:8222/healthz?js-enabled-only=true"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # ----------------------------------------------------------- cognitive plane
+  # Profile cpu: Ollama. GPU offload is added by docker-compose.nvidia.yml when a GPU exists (Makefile detects it).
+  llm-cpu:
+    <<: *hardening
+    profiles: [cpu]
+    image: ollama/ollama:0.40.21@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd
+    environment:
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_KEEP_ALIVE: "10m"
+      OLLAMA_CONTEXT_LENGTH: "8192"
+      OLLAMA_NOPRUNE: "1"
+    volumes:
+      - ollama_models:/root/.ollama
+    networks:
+      core:
+        aliases: [llm]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  # Profile gpu: vLLM (reference hardware, 16-24 GB VRAM). NOT verified on the development machine (D-001).
+  llm-gpu:
+    <<: *hardening
+    profiles: [gpu]
+    image: vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+    command:
+      - "Qwen/Qwen3-8B-AWQ"
+      - "--revision=4da05a8edb55c6046cce958586c33b61da07bb79"
+      - "--gpu-memory-utilization=0.45"
+      - "--max-model-len=8192"
+      - "--seed=0"
+    environment:
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - hf_models:/root/.cache/huggingface
+    gpus: all
+    ipc: host
+    networks:
+      core:
+        aliases: [llm]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 120s
+
+  llm-gpu-coder:
+    <<: *hardening
+    profiles: [gpu]
+    image: vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+    command:
+      - "Qwen/Qwen2.5-Coder-7B-Instruct-AWQ"
+      - "--revision=8e8ed243bbe6f9a5aff549a0924562fc719b2b8a"
+      - "--gpu-memory-utilization=0.45"
+      - "--max-model-len=8192"
+      - "--seed=0"
+    environment:
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - hf_models:/root/.cache/huggingface
+    gpus: all
+    ipc: host
+    networks:
+      core:
+        aliases: [llm-coder]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 120s
+
+  # ------------------------------------------------------- sync (egress only)
+  # The only services with Internet access. Run on demand: make sync-models.
+  model-sync:
+    profiles: [sync]
+    image: ollama/ollama:0.40.21@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd
+    entrypoint: ["/bin/sh", "/sync/ollama_pull.sh"]
+    environment:
+      MODELS: ${OLLAMA_MODELS_TO_PULL:-qwen3:8b qwen2.5-coder:7b llama3.1:8b}
+    volumes:
+      - ollama_models:/root/.ollama
+      - ./services/model_sync:/sync:ro
+    networks: [egress]
+    restart: "no"
+
+  hf-sync:
+    profiles: [sync]
+    image: python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+    entrypoint: ["/bin/sh", "/sync/hf_download.sh"]
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+      HF_REPOS: ${HF_REPOS_TO_PULL:-protectai/deberta-v3-base-prompt-injection-v2@90c9989b1a342275dd0d1a95aad283c04e075671}
+    volumes:
+      - hf_models:/root/.cache/huggingface
+      - ./services/model_sync:/sync:ro
+    networks: [egress]
+    restart: "no"
+
+  # ---------------------------------------------------------------- testing
+  # Integration tests must run inside `core` (internal network, no published ports — D-008).
+  testrunner:
+    profiles: [test]
+    build:
+      context: .
+      dockerfile: services/orchestrator/Dockerfile
+      target: test
+    environment:
+      VIGIA_CONFIG: /app/config/vigia.yaml
+      VIGIA_LLM_BACKEND: ${VIGIA_LLM_BACKEND:-ollama}
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:?run make env}
+      POSTGRES_USER: ${POSTGRES_USER:?run make env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make env}
+      NATS_URL: nats://nats:4222
+      VIGIA_IN_STACK: "1"
+      PYTEST_ADDOPTS: "-p no:cacheprovider"
+    volumes:
+      - ./services/orchestrator/src:/app/services/orchestrator/src:ro
+      - ./tests:/app/tests:ro
+      - ./config:/app/config:ro
+      - ./docker-compose.yml:/app/docker-compose.yml:ro
+    networks: [core]
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"

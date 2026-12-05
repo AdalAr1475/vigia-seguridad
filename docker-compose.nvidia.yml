@@ -1,0 +1,5 @@
+# Optional override: GPU offload for the Ollama (cpu profile) backend.
+# The Makefile adds this file automatically when `nvidia-smi -L` succeeds on the host.
+services:
+  llm-cpu:
+    gpus: all
