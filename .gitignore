@@ -1,0 +1,28 @@
+# Secrets
+.env
+secrets/
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Data (downloaded, never versioned)
+data/
+experiments/datasets/cache/
+experiments/results/raw/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+~$*.docx

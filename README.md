@@ -1,1 +1,30 @@
-# vigia-seguridad
+# VIGÍA
+
+Implementación de referencia del artículo *"VIGÍA: IA Defensiva Neuro-Simbólica con LLMs que Acopla la Detección de
+Vulnerabilidades y la Respuesta a Incidentes"* (`docs/Articulo_IEEE_VIGIA.docx`).
+
+- Especificación técnica: [`CLAUDE.md`](CLAUDE.md)
+- Decisiones y desviaciones: [`docs/DECISIONS.md`](docs/DECISIONS.md)
+- Estado por fase: [`docs/PROGRESS.md`](docs/PROGRESS.md)
+
+## Requisitos
+
+- Linux con Docker y Docker Compose v2 (en Windows: WSL2 + Docker Desktop con integración WSL activada).
+- `make` y [`uv`](https://docs.astral.sh/uv/).
+- Opcional: GPU NVIDIA (el perfil `cpu` funciona sin GPU; con GPU, Ollama descarga capas en ella automáticamente).
+
+## Inicio rápido (perfil `cpu`)
+
+```bash
+make env            # crea .env con secretos aleatorios
+make sync-models    # descarga los modelos (único paso con acceso a Internet)
+make up             # postgres, nats y servidor LLM, espera a que estén sanos
+make test           # unit + invariantes + integración (dentro de la red interna)
+```
+
+Con una GPU de 16–24 GB se puede usar `PROFILE=gpu` (vLLM); ver `docs/DECISIONS.md` D-001.
+
+## Seguridad del laboratorio
+
+Todos los ataques se ejecutan solo contra aplicaciones intencionalmente vulnerables en la red aislada `lab_target`.
+Las redes internas no tienen salida a Internet; solo los trabajos del perfil `sync` la tienen, y se ejecutan bajo demanda.
