@@ -1,0 +1,11 @@
+# VIGÍA access log: one JSON object per request, tailed by fluent-bit and evaluated with Sigma in `ingest`.
+# Field names follow the Sigma webserver taxonomy where one exists (c-ip, cs-method, cs-uri-stem, cs-uri-query, ...).
+log_format vigia_json escape=json
+  '{"ts":"$time_iso8601","msec":"$msec","request_id":"$request_id",'
+  '"c-ip":"$remote_addr","s-port":"$server_port","cs-host":"$host",'
+  '"cs-method":"$request_method","cs-uri-stem":"$uri","cs-uri-query":"$query_string","cs-uri":"$request_uri",'
+  '"cs-version":"$server_protocol","sc-status":"$status","sc-bytes":"$body_bytes_sent",'
+  '"cs-user-agent":"$http_user_agent","cs-referer":"$http_referer","upstream":"$upstream_addr"}';
+
+access_log /var/log/vigia/access.json vigia_json;
+error_log ${ERRORLOG} ${LOGLEVEL};

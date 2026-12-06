@@ -14,12 +14,35 @@ networks:
   core:
     internal: true          # no Internet egress (INV-9)
   egress: {}                # only for profile `sync` jobs (D-004)
+  sensors:
+    internal: true
+  tools:
+    internal: true
+  control:
+    internal: true          # broker <-> socket proxy <-> gateway agent (F3)
+  lab_edge:                 # attacker / zap side of the gateway (D-012)
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.name: br-edge
+    ipam:
+      config:
+        - subnet: 172.30.10.0/24
+  lab_target:               # targets behind the gateway
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.name: br-lab
+    ipam:
+      config:
+        - subnet: 172.30.20.0/24
 
 volumes:
   pgdata: {}
   natsdata: {}
   ollama_models: {}
   hf_models: {}
+  gateway_logs: {}
+  suricata_logs: {}
+  falco_logs: {}
 
 services:
   # ---------------------------------------------------------------- data plane
@@ -131,6 +154,62 @@ services:
       timeout: 5s
       retries: 40
       start_period: 120s
+
+  # ------------------------------------------------------------- lab (targets)
+  # Intentionally vulnerable applications. Internal networks only; reachable exclusively through the gateway (D-012).
+  gateway:
+    <<: *hardening
+    profiles: [lab]
+    build: {context: lab/gateway}
+    image: vigia-gateway:local
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN, SETUID, SETGID]   # NET_ADMIN: nftables in its own netns; SETUID/SETGID: drop to nginx
+    volumes:
+      - gateway_logs:/var/log/vigia
+    networks:
+      lab_edge: {ipv4_address: 172.30.10.10}
+      lab_target: {ipv4_address: 172.30.20.10}
+    depends_on:
+      juice-shop: {condition: service_started}
+      dvwa: {condition: service_started}
+      vulnapp: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  juice-shop:
+    <<: *hardening
+    profiles: [lab]
+    image: bkimminich/juice-shop:v20.5.0@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09
+    networks:
+      lab_target: {ipv4_address: 172.30.20.21}
+
+  dvwa:
+    <<: *hardening
+    profiles: [lab]
+    image: vulnerables/web-dvwa:latest@sha256:dae203fe11646a86937bf04db0079adef295f426da68a92b40e3b181f337daa7
+    networks:
+      lab_target: {ipv4_address: 172.30.20.22}
+
+  vulnapp:
+    <<: *hardening
+    profiles: [lab]
+    build: {context: lab/vulnapp}
+    image: vigia-vulnapp:local
+    cap_drop: [ALL]
+    networks:
+      lab_target: {ipv4_address: 172.30.20.23}
+
+  attacker:
+    <<: *hardening
+    profiles: [lab]
+    build: {context: lab/attacker}
+    image: vigia-attacker:local
+    cap_drop: [ALL]
+    networks:
+      lab_edge: {ipv4_address: 172.30.10.100}
 
   # ------------------------------------------------------- sync (egress only)
   # The only services with Internet access. Run on demand: make sync-models.

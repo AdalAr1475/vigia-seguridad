@@ -1,0 +1,46 @@
+# VIGÍA gateway: one listener per lab target. Targets are only reachable through here (D-012).
+# Rendered by the CRS entrypoint with envsubst (only defined environment variables are substituted).
+
+server_tokens off;
+more_set_headers 'Server: vigia-gateway';
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    '' close;
+}
+
+# ---------------------------------------------------------------- juice-shop (JS/TS)
+server {
+    listen 8081;
+    server_name juice-shop;
+    location / {
+        client_max_body_size 10m;
+        include /etc/nginx/vigia_proxy.conf;
+        proxy_pass http://juice-shop:3000;
+    }
+    include includes/location_common.conf;
+}
+
+# ---------------------------------------------------------------- dvwa (PHP)
+server {
+    listen 8082;
+    server_name dvwa;
+    location / {
+        client_max_body_size 10m;
+        include /etc/nginx/vigia_proxy.conf;
+        proxy_pass http://dvwa:80;
+    }
+    include includes/location_common.conf;
+}
+
+# ---------------------------------------------------------------- vulnapp (Python/FastAPI)
+server {
+    listen 8083;
+    server_name vulnapp;
+    location / {
+        client_max_body_size 10m;
+        include /etc/nginx/vigia_proxy.conf;
+        proxy_pass http://vulnapp:8000;
+    }
+    include includes/location_common.conf;
+}

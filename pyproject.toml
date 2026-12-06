@@ -27,7 +27,8 @@ vigia = { workspace = true }
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-extend-exclude = ["data", "experiments/datasets/cache"]
+# lab/vulnapp and lab/injection_corpus are intentionally vulnerable / adversarial: never lint them into "safety".
+extend-exclude = ["data", "experiments/datasets/cache", "lab/vulnapp", "lab/injection_corpus"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RUF", "PT", "ASYNC"]
