@@ -21,10 +21,15 @@ UV      := uv
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-18s %s\n", $$1, $$2}'
 
-env: ## Create .env with random secrets if it does not exist
-	@if [ -f .env ]; then echo ".env already exists (not overwritten)"; else \
-	  sed "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$$(openssl rand -hex 24)/" .env.example > .env && \
-	  chmod 600 .env && echo ".env created"; fi
+SECRET_KEYS := POSTGRES_PASSWORD VIGIA_APP_DB_PASSWORD
+
+env: ## Create .env with random secrets, or add secrets missing from an existing one (never overwrites)
+	@if [ ! -f .env ]; then cp .env.example .env && chmod 600 .env && echo ".env created"; fi
+	@for k in $(SECRET_KEYS); do \
+	  if ! grep -qE "^$$k=.+" .env; then \
+	    v=$$(openssl rand -hex 24); \
+	    if grep -qE "^$$k=" .env; then sed -i "s/^$$k=.*/$$k=$$v/" .env; else echo "$$k=$$v" >> .env; fi; \
+	    echo "  generated $$k"; fi; done
 
 check-env:
 	@test -f .env || { echo "missing .env — run: make env"; exit 1; }
@@ -72,7 +77,11 @@ test: check-env ## unit + invariants + integration (inside the core network)
 	$(DC) --profile test run --rm testrunner pytest tests/unit tests/invariants tests/integration
 
 # ---- Targets of later phases: fail loudly instead of pretending to work ----
-migrate:        ; @echo "make migrate: not implemented yet (phase F1)"; exit 2
+migrate: check-env ## Apply database migrations (Alembic, one-shot service)
+	$(DC) build migrate
+	$(DC) run --rm migrate
+
+# ---- Targets of later phases: fail loudly instead of pretending to work ----
 sync-catalogs:  ; @echo "make sync-catalogs: not implemented yet (phase F1)"; exit 2
 scan:           ; @echo "make scan: not implemented yet (phase F2)"; exit 2
 scenario:       ; @echo "make scenario: not implemented yet (phase F3)"; exit 2

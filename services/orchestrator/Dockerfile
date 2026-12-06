@@ -20,6 +20,7 @@ COPY services/orchestrator/pyproject.toml services/orchestrator/pyproject.toml
 RUN uv sync --frozen --no-dev --no-install-workspace
 COPY services/orchestrator/src services/orchestrator/src
 COPY config config
+COPY db db
 RUN uv sync --frozen --no-dev
 USER vigia
 
@@ -29,6 +30,7 @@ COPY services/orchestrator/pyproject.toml services/orchestrator/pyproject.toml
 RUN uv sync --frozen --no-install-workspace
 COPY services/orchestrator/src services/orchestrator/src
 COPY config config
+COPY db db
 COPY tests tests
 COPY docker-compose.yml docker-compose.yml
 RUN uv sync --frozen

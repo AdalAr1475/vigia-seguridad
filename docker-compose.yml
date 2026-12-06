@@ -63,6 +63,27 @@ services:
       retries: 20
       start_period: 10s
 
+  # One-shot: applies Alembic migrations as the database owner and (re)sets the restricted app role password.
+  migrate:
+    build:
+      context: .
+      dockerfile: services/orchestrator/Dockerfile
+      target: runtime
+    image: vigia-orchestrator:local
+    command: ["alembic", "-c", "/app/db/alembic.ini", "upgrade", "head"]
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:?run make env}
+      POSTGRES_USER: ${POSTGRES_USER:?run make env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make env}
+      VIGIA_APP_DB_PASSWORD: ${VIGIA_APP_DB_PASSWORD:?run make env}
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [core]
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
   nats:
     <<: *hardening
     image: nats:2.15.3-alpine@sha256:558394a23dd3c36f2d3a64b51865fd09908010e80a542cea5e75c2af543ed62a
@@ -254,6 +275,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:?run make env}
       POSTGRES_USER: ${POSTGRES_USER:?run make env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make env}
+      VIGIA_APP_DB_USER: vigia_app
+      VIGIA_APP_DB_PASSWORD: ${VIGIA_APP_DB_PASSWORD:?run make env}
       NATS_URL: nats://nats:4222
       VIGIA_IN_STACK: "1"
       PYTEST_ADDOPTS: "-p no:cacheprovider"
@@ -262,6 +285,7 @@ services:
       - ./tests:/app/tests:ro
       - ./config:/app/config:ro
       - ./docker-compose.yml:/app/docker-compose.yml:ro
+      - ./db:/app/db:ro
     networks: [core]
     security_opt:
       - no-new-privileges:true
