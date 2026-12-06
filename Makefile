@@ -15,6 +15,7 @@ DC      := docker compose $(COMPOSE_FILES) --profile $(PROFILE)
 DC_ALL  := docker compose $(COMPOSE_FILES) --profile cpu --profile gpu --profile lab --profile sensors --profile sync --profile test
 UV      := uv
 
+.PHONY: check-rules
 .PHONY: help env check-env up up-core down ps logs sync-models sync-hf lint fmt typecheck test test-unit test-integration \
         migrate sync-catalogs scan scenario inject e2e exp tables audit-verify
 
@@ -79,21 +80,35 @@ test-integration: check-env ## Integration tests inside the core network
 	$(DC) --profile test build testrunner
 	$(DC) --profile test run --rm testrunner pytest tests/integration
 
-test: check-env ## unit + invariants + integration (inside the core network)
+test: check-env check-rules ## rules + unit + invariants + integration (inside the core network)
 	$(DC) --profile test build testrunner
 	$(DC) --profile test run --rm testrunner pytest tests/unit tests/invariants tests/integration
+
+check-rules: check-env ## Validate Suricata and Falco rule files with the pinned engines
+	$(DC) --profile sensors run --rm --no-deps -T --entrypoint suricata suricata \
+	  -T -S /opt/vigia/suricata/vigia.rules -l /tmp
+	$(DC) --profile sensors run --rm --no-deps -T falco \
+	  falco -V /etc/falco/falco_rules.yaml -V /etc/falco/rules.d/vigia_rules.yaml
+
+e2e: check-env ## End-to-end tests driven from the host (needs `make up` and `make sync-catalogs`)
+	$(UV) run pytest -m e2e tests/e2e
 
 # ---- Targets of later phases: fail loudly instead of pretending to work ----
 migrate: check-env ## Apply database migrations (Alembic, one-shot service)
 	$(DC) build migrate
 	$(DC) run --rm migrate
 
+sync-catalogs: check-env ## Download ATT&CK/CAPEC/CWE/EPSS (egress, profile sync) and import them (core, no egress)
+	mkdir -p data/catalogs
+	docker compose -f docker-compose.yml --profile sync build catalog-sync
+	docker compose -f docker-compose.yml --profile sync run --rm catalog-sync
+	$(DC) build migrate
+	$(DC) --profile catalog run --rm catalog-load
+
 # ---- Targets of later phases: fail loudly instead of pretending to work ----
-sync-catalogs:  ; @echo "make sync-catalogs: not implemented yet (phase F1)"; exit 2
 scan:           ; @echo "make scan: not implemented yet (phase F2)"; exit 2
 scenario:       ; @echo "make scenario: not implemented yet (phase F3)"; exit 2
 inject:         ; @echo "make inject: not implemented yet (phase F6)"; exit 2
-e2e:            ; @echo "make e2e: not implemented yet (phase F3)"; exit 2
 exp:            ; @echo "make exp: not implemented yet (phase F6)"; exit 2
 tables:         ; @echo "make tables: not implemented yet (phase F6)"; exit 2
 audit-verify:   ; @echo "make audit-verify: not implemented yet (phase F4)"; exit 2

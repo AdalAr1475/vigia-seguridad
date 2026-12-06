@@ -16,11 +16,15 @@ Vulnerabilidades y la Respuesta a Incidentes"* (`docs/Articulo_IEEE_VIGIA.docx`)
 ## Inicio rápido (perfil `cpu`)
 
 ```bash
-make env            # crea .env con secretos aleatorios
-make sync-models    # descarga los modelos (único paso con acceso a Internet)
-make up             # postgres, nats y servidor LLM, espera a que estén sanos
-make test           # unit + invariantes + integración (dentro de la red interna)
+make env            # crea .env con secretos aleatorios (o completa los que falten)
+make sync-models    # descarga los modelos            ┐ únicos pasos con acceso a Internet
+make sync-catalogs  # ATT&CK, CAPEC, CWE, EPSS + carga ┘ (la carga corre sin egress)
+make up             # núcleo + laboratorio + sensores, con migraciones; espera a que estén sanos
+make test           # reglas de sensores + unit + invariantes + integración (dentro de la red interna)
+make e2e            # ataque de prueba en el laboratorio → alertas tipadas en BD, y sondeos de aislamiento
 ```
+
+`make up-core` levanta solo PostgreSQL, NATS y el servidor LLM.
 
 Con una GPU de 16–24 GB se puede usar `PROFILE=gpu` (vLLM); ver `docs/DECISIONS.md` D-001.
 

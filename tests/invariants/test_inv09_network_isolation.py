@@ -46,6 +46,39 @@ def test_no_service_uses_host_network_except_allowed() -> None:
             assert name in allowed, f"{name} must not use network_mode: host"
 
 
+LAB_TARGETS = {"juice-shop", "dvwa", "vulnapp"}
+LAB_NETWORKS = {"lab_edge", "lab_target"}
+
+
+def test_lab_target_is_internal_bridge_br_lab() -> None:
+    spec = load_compose()["networks"]["lab_target"]
+    assert spec["internal"] is True
+    assert spec["driver_opts"]["com.docker.network.bridge.name"] == "br-lab"
+
+
+def test_targets_live_only_on_lab_target() -> None:
+    services = load_compose()["services"]
+    for name in LAB_TARGETS:
+        assert service_networks(services[name]) == {"lab_target"}, name
+
+
+def test_gateway_is_the_only_bridge_between_edge_and_targets() -> None:
+    for name, svc in load_compose()["services"].items():
+        if service_networks(svc) >= LAB_NETWORKS:
+            assert name == "gateway", f"{name} bridges lab_edge and lab_target"
+
+
+def test_attacker_never_reaches_targets_or_core() -> None:
+    assert service_networks(load_compose()["services"]["attacker"]) == {"lab_edge"}
+
+
+def test_no_lab_service_touches_core() -> None:
+    for name, svc in load_compose()["services"].items():
+        nets = service_networks(svc)
+        if nets & LAB_NETWORKS:
+            assert "core" not in nets, f"{name} joins a lab network and core"
+
+
 def test_ollama_cloud_routing_disabled() -> None:
     env = load_compose()["services"]["llm-cpu"]["environment"]
     assert env.get("OLLAMA_NO_CLOUD") == "1"

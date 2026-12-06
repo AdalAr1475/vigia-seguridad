@@ -86,6 +86,27 @@ services:
       - no-new-privileges:true
     restart: "no"
 
+  # One-shot (profile catalog): imports data/catalogs into techniques / cwe_technique_map. No egress.
+  catalog-load:
+    profiles: [catalog]
+    image: vigia-orchestrator:local
+    command: ["python", "-m", "vigia.catalogs.load"]
+    environment:
+      VIGIA_CONFIG: /app/config/vigia.yaml
+      CATALOG_DIR: /data/catalogs
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:?run make env}
+      POSTGRES_USER: ${POSTGRES_USER:?run make env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make env}
+    volumes:
+      - ./data/catalogs:/data/catalogs:ro
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    networks: [core]
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
   nats:
     <<: *hardening
     image: nats:2.15.3-alpine@sha256:558394a23dd3c36f2d3a64b51865fd09908010e80a542cea5e75c2af543ed62a
@@ -338,6 +359,20 @@ services:
       - ollama_models:/root/.ollama
       - ./services/model_sync:/sync:ro
     networks: [egress]
+    restart: "no"
+
+  catalog-sync:
+    profiles: [sync]
+    build: {context: services/catalog_sync}
+    image: vigia-catalog-sync:local
+    environment:
+      EPSS_DATE: ${EPSS_DATE:-}
+    volumes:
+      - ./config/catalogs.yaml:/config/catalogs.yaml:ro
+      - ./data/catalogs:/data/catalogs
+    networks: [egress]
+    security_opt:
+      - no-new-privileges:true
     restart: "no"
 
   hf-sync:

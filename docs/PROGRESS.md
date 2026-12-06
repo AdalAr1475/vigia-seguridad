@@ -8,7 +8,7 @@ Hardware de este equipo y decisiones: ver `docs/DECISIONS.md`.
 | Fase | Estado | Tag |
 |---|---|---|
 | F0 Base | ✅ | `phase-0` |
-| F1 Laboratorio y GCS | ⏳ | — |
+| F1 Laboratorio y GCS | ✅ | `phase-1` |
 | F2 Detección | ⏳ | — |
 | F3 Respuesta | ⏳ | — |
 | F4 Gobierno y defensas | ⏳ | — |
@@ -34,7 +34,7 @@ Hardware de este equipo y decisiones: ver `docs/DECISIONS.md`.
 | `llm-gpu` / `llm-gpu-coder` (vLLM v0.34.0) | 🔬 | perfil `gpu`; requiere 16–24 GB de VRAM (D-001) |
 | `model-sync` / `hf-sync` (perfil `sync`, único egress) | ✅ / 🔬 | `model-sync` probado; `hf-sync` se ejercita en F4 |
 | `vigia.llm.client` | ✅ | sin tools, JSON Schema + Pydantic, `claim_rejected`, presupuestos de tiempo/tokens, precarga (D-010), registro |
-| Modelo de segunda familia `llama3.1:8b` | 🟡 | descarga reintentada (fallo transitorio de DNS del CDN); solo se usa en F6 |
+| Modelo de segunda familia `llama3.1:8b` | ✅ | descargado (4,9 GB) en el reintento; se usa en F6 |
 
 **Invariantes con tests desde F0** (capa disponible hoy; se completan en sus fases):
 INV-2 (sin tools, esquema, rechazo; también contra el servidor real), INV-4 (estático: nadie salvo el proxy monta `docker.sock`),
@@ -46,8 +46,32 @@ ambas con una descarga de modelos concurrente; inferencia en caliente ≈ 6–10
 **Hallazgos que cambian el diseño:** D-010 (precarga explícita fuera del presupuesto deliberativo), D-011 (Ollama no aplica
 `pattern` en la decodificación guiada → valores cerrados como `enum`).
 
-## Verificaciones adelantadas para F1
-- **Falco 0.45.2, modern eBPF, en el kernel WSL2 6.18:** ✅ el driver carga y detecta (`Read sensitive file untrusted`, T1555).
-  Matices: faltan los tracepoints `sys_enter_*` de open/openat/connect y se pierde la mitigación TOCTOU (Falco indica que la detección
-  sigue funcionando); sin `docker.sock` los metadatos de contenedor salen `<NA>` (a propósito, INV-4); el healthcheck de postgres
-  dispara la regla cada 5 s y necesita una excepción acotada.
+## F1 Laboratorio y GCS — ✅ cerrada el 2026-12-05
+
+**Criterio de hecho:** un ataque de prueba produce una alerta tipada en BD en < 2 s.
+**Verificación:** `make e2e` → 10 inyecciones SQL desde `attacker` a través del gateway; cada una produce 3 alertas tipadas
+(ModSecurity/CRS 942100, Sigma, Suricata sid 9100001) con activo `juice-shop` y técnica `T1190`. Latencia envío→`ingested_at` de la
+primera alerta: mín 0,074 s, p50 0,158 s, máx 0,70 s (`experiments/results/f1/alert_latency.json`). `make test` → 123/123 (reglas
+Suricata/Falco validadas con los motores fijados, unit, invariantes, integración con LLM real). `make e2e` → 16/16. `make lint` limpio.
+
+| Pieza | Estado | Notas |
+|---|---|---|
+| Migraciones Alembic 0001–0003 (`make migrate`) | ✅ | tablas de §4 salvo `embeddings` (F2, con el modelo de embeddings); estados por `CHECK` |
+| Evidencia inmutable y direccionada por contenido | ✅ | `CHECK id = sha256(kind␟source␟locator␟content)`; triggers anti UPDATE/DELETE/TRUNCATE también para el dueño |
+| Rol `vigia_app` | ✅ | solo SELECT/INSERT en `evidence` y `audit_log`; sin DDL; contraseña por parámetro enlazado |
+| `inventory.yaml`, `protected_assets.yaml` | ✅ | k(a), x(a), IPs, puerto del gateway, rutas normalizadas; sincronizado a `assets` por `ingest` |
+| Gateway (nginx + ModSecurity 3 + CRS 4.25 + nftables) | ✅ | único puente `lab_edge`↔`lab_target` (D-012); set `block4/block6` con timeout listo para F3 |
+| Objetivos `juice-shop`, `dvwa`, `vulnapp` (esqueleto) | ✅ / 🟡 | `vulnapp` con sus 30 vulnerabilidades se construye en F2 |
+| Suricata 8.0.8 (br-edge, br-lab) | ✅ | 7 reglas locales con metadata ATT&CK; corre como uid 998 |
+| Falco 0.45.2 modern eBPF | ⚠️ parcial | detecta (p. ej. `Terminal shell in container`); sin mitigación TOCTOU (faltan tracepoints `sys_enter_open*` en el kernel WSL2); alertas sin activo hasta F3 (D-016) |
+| fluent-bit 5.2.1 → NATS `alerts.raw.*` | ✅ | líneas crudas, `flush 0.2` |
+| `ingest` → `evidence` + `alerts` → `alerts.typed.*` | ✅ | idempotente, solo campos tipados hacia el bus (D-013) |
+| Sigma (5 reglas web) con pySigma | ✅ | SQLi, XSS, traversal, inyección de comandos, UA de escáneres |
+| `catalog-sync` + `catalog-load` (`make sync-catalogs`) | ✅ | 706 técnicas; `cwe_technique_map` 622 aristas (597 CAPEC + 25 curadas, D-014/D-015) |
+| Red aislada verificada | ✅ | estático + sondeos reales: sin Internet desde `core` ni desde el laboratorio; atacante sin acceso directo a objetivos ni al núcleo |
+
+**Invariantes con tests nuevos en F1:** INV-8 (almacenamiento append-only: rol de la app sin permisos de mutación, triggers que
+bloquean al dueño), INV-9 (topología del laboratorio estática + sondeos dinámicos desde `attacker`, `vulnapp` y `gateway`).
+
+**Hallazgos que cambian el diseño:** D-015 (los mapeos oficiales CAPEC/ATT&CK no cubren las CWE web → suplemento curado y marcado),
+D-016 (falsos positivos de sensores eliminados en su causa, no con excepciones).

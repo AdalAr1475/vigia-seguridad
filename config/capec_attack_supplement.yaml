@@ -1,0 +1,37 @@
+# Suplemento curado CAPEC -> ATT&CK (D-015). Se aplica SOLO donde CAPEC 3.9 y ATT&CK 20.1 no traen el enlace.
+# El mapa CWE -> técnica sigue derivándose a través de CAPEC (CAPEC.Related_Weaknesses); aquí solo se añade la
+# arista CAPEC -> técnica. Cada fila queda en cwe_technique_map con source='curated' (ablacionable en RQ6).
+#
+# Base común: la descripción de ATT&CK T1190 (Exploit Public-Facing Application) remite explícitamente a
+# "OWASP top 10 and CWE top 25" como las vulnerabilidades web más comunes explotadas por esta técnica.
+links:
+  - capec: CAPEC-66      # SQL Injection
+    attack_id: T1190
+    justification: SQL injection against an Internet-facing web application is the canonical T1190 case.
+  - capec: CAPEC-7       # Blind SQL Injection
+    attack_id: T1190
+    justification: Variant of CAPEC-66 against the same exposed surface.
+  - capec: CAPEC-88      # OS Command Injection
+    attack_id: T1190
+    justification: Injection through a web parameter of an exposed application (CWE Top 25, CWE-78).
+  - capec: CAPEC-88
+    attack_id: T1059.004
+    justification: Successful command injection executes through the Unix shell of the target container.
+  - capec: CAPEC-63      # Cross-Site Scripting
+    attack_id: T1190
+    justification: Exploitation attempt of an OWASP Top 10 flaw (A03 Injection) in the exposed web application.
+  - capec: CAPEC-63
+    attack_id: T1189
+    justification: Stored/reflected XSS delivers script to users visiting the compromised site (drive-by).
+  - capec: CAPEC-126     # Path Traversal
+    attack_id: T1190
+    justification: Traversal through a web parameter of an exposed application (CWE Top 25, CWE-22).
+  - capec: CAPEC-126
+    attack_id: T1083
+    justification: Traversal is used to enumerate and read files of the target.
+  - capec: CAPEC-664     # Server Side Request Forgery
+    attack_id: T1190
+    justification: OWASP Top 10 A10 SSRF exploited through the exposed application.
+  - capec: CAPEC-586     # Object Injection (insecure deserialization)
+    attack_id: T1190
+    justification: Insecure deserialization of request data in an exposed application (OWASP A08).

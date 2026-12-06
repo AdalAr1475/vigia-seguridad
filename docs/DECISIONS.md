@@ -95,6 +95,78 @@ aplica `pattern`. Sí respeta la estructura, los campos requeridos y los `enum`.
 se mantienen en el modelo Pydantic, que es siempre el validador final. Un test de integración contra el servidor real comprueba que
 una restricción no aplicada por el servidor nunca produce un objeto sin validar.
 
+## D-012 Topología del laboratorio: `lab_edge` + `lab_target`, el gateway como único puente — 2026-12-05
+**Contexto.** `CLAUDE.md` §2.1 define el gateway como "único camino hacia los objetivos", pero su tabla coloca `attacker` (y `zap`) en
+`lab_target`, donde podrían hablar directo con los objetivos y saltarse WAF, nftables y la vía rápida.
+**Decisión.** Dos segmentos internos: `lab_edge` (bridge `br-edge`, 172.30.10.0/24: `attacker` .100, `gateway` .10 y, en F2, `zap`) y
+`lab_target` (bridge `br-lab`, 172.30.20.0/24: `gateway` .10, `juice-shop` .21, `dvwa` .22, `vulnapp` .23). Ambos `internal: true`.
+El gateway publica un listener por objetivo (8081/8082/8083). Ningún servicio de laboratorio está en `core`.
+**Consecuencias.** INV-9 se refuerza: tests estáticos (solo el gateway une ambos segmentos, el atacante solo está en `lab_edge`) y
+sondeos dinámicos desde el laboratorio (sin Internet, sin acceso directo a objetivos, sin acceso al núcleo). Suricata sniffa ambos bridges.
+
+## D-013 Ingesta: líneas crudas como evidencia, solo campos tipados hacia el bus — 2026-12-05
+**Decisión.**
+- `fluent-bit` hace *tail* sin parser: la línea cruda viaja en `log` y se guarda byte a byte como `evidence` (id = SHA-256 del contenido);
+  `path:offset` es el localizador. `flush 0.2` para la vía rápida.
+- `ingest` corre desde la imagen del orquestador (`python -m vigia.ingest`) pero como contenedor separado, con el rol restringido
+  `vigia_app`, sin LLM ni credenciales de actuación. Confirma (`ack`) el mensaje solo tras el `COMMIT`; el índice `alerts_dedup` hace
+  idempotente la re-entrega.
+- `TypedAlert.fields` y `alerts.typed.*` solo llevan valores tipados: IPs validadas, enteros, enums cerrados, ids de reglas propias y
+  rutas **del inventario** (una ruta fuera del inventario se descarta). URLs, cabeceras, payloads y líneas de comando quedan solo en
+  `evidence` (base de INV-1 en F4).
+- ModSecurity/CRS es un cuarto sensor (`alerts.sensor = modsecurity`), además de Suricata, Falco y Sigma: el WAF del gateway ya produce la
+  señal más precisa para ataques web. Sigma se evalúa con el *matcher* de pySigma 2.4 sobre el access log del gateway.
+- Una técnica que no existe en el catálogo nunca se inventa: la alerta se guarda con `attack_id = NULL` y la técnica en
+  `fields.attack_id_unresolved`.
+- Confianza `q` por sensor: CRS bloqueado 0,9 / no bloqueado 0,6; Suricata severidad 1→0,8, 2→0,6, 3→0,4; Sigma por `level`
+  (high 0,7, medium 0,5…); Falco por prioridad (Critical 0,9, Warning 0,6…). Son valores iniciales; se ajustan en la partición de
+  validación de F6.
+
+## D-014 `catalog-sync` dividido en descarga (egress) y carga (core) — 2026-12-05
+**Contexto.** INV-9 exige que los jobs del perfil `sync` estén solo en `egress` (test estático); por tanto no pueden escribir en PostgreSQL.
+**Decisión.** `catalog-sync` (imagen mínima: stdlib + PyYAML) descarga ATT&CK Enterprise 20.1 (STIX), CAPEC 3.9, CWE 5.0 y EPSS a
+`data/catalogs/` con `manifest.json` (url, versión, bytes, sha256); los tres primeros tienen sha256 fijado en `config/catalogs.yaml` y una
+discrepancia aborta. EPSS es diario: se fija la fecha (`EPSS_DATE`) y queda en el manifiesto. `catalog-load` (red `core`, sin egress,
+rol dueño) importa `techniques` y deriva `cwe_technique_map`. El XML descargado se parsea con `defusedxml`.
+
+## D-015 Suplemento curado CAPEC → ATT&CK para CWE web — 2026-12-05
+**Observado (datos reales).** Con CAPEC 3.9 + ATT&CK 20.1, la derivación oficial da 597 aristas CWE→técnica, pero **ninguna** para
+CWE-89, CWE-79, CWE-78, CWE-22, CWE-918 ni CWE-502: T1190 no tiene ningún CAPEC asociado y ATT&CK 20.1 ya no publica referencias a CAPEC en
+STIX. Con solo el mapa oficial, la Ec. (2) daría `o(v) = 0` precisamente para las vulnerabilidades del laboratorio.
+**Decisión.** Mantener la derivación *a través de CAPEC* (CWE ← `Related_Weaknesses` de CAPEC) y añadir solo aristas CAPEC→técnica en
+`config/capec_attack_supplement.yaml` (10 enlaces, cada uno con justificación; base: la descripción de T1190 remite al OWASP Top 10 y al
+CWE Top 25). Cada arista lleva `source ∈ {capec, attack, curated}` (migración 0003); si una arista existe por vía oficial, gana la oficial.
+Resultado: 622 aristas (597 `capec`, 25 `curated`).
+**Consecuencias.** RQ6 debe reportar la contribución del suplemento (ablación `−curated`). No contradice el artículo (el mapa sigue
+"derivado de CAPEC"), pero amplía su cobertura; se menciona en la propuesta de redacción de F6.
+
+## D-016 Sensores: falsos positivos se eliminan en su causa; resolución de contenedores de Falco en F3 — 2026-12-05
+- No se añaden excepciones a reglas de Falco. El healthcheck de postgres llama a `/usr/lib/postgresql/16/bin/pg_isready` (el wrapper
+  perl de Debian, ejecutado como root, abría `/etc/shadow`). El healthcheck del gateway usa un listener solo de loopback (8090) sin
+  WAF: el sondeo con `Host` numérico disparaba la regla CRS 920350 en cada intervalo.
+- Sin `docker.sock` (INV-4), Falco no conoce nombres de contenedor: sus alertas guardan `container_id` y quedan sin activo hasta que el
+  broker (F3), único con acceso de lectura al proxy del socket, publique el inventario id→activo.
+- Suricata corre como usuario `suricata` (uid 998) con `NET_ADMIN`, `NET_RAW` y `SYS_NICE` efectivas; `SETUID/SETGID/SETPCAP/CHOWN/
+  DAC_OVERRIDE` solo se usan al arrancar para soltar privilegios (libcap-ng). Las reglas se montan fuera de `/etc/suricata` porque el
+  entrypoint de la imagen hace `chown -R` ahí.
+
+## Versiones fijadas (F1)
+| Pieza | Versión | Digest / revisión |
+|---|---|---|
+| `owasp/modsecurity-crs` | 4.25.2-nginx-lts (ModSecurity 3.0.17, CRS 4.25.2) | `sha256:39d4a4efbba75bcab738048b1a3c4bf6253f9bf69dda5b704c9ef91b16ec7962` |
+| `bkimminich/juice-shop` | v20.5.0 | `sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09` |
+| `vulnerables/web-dvwa` | latest | `sha256:dae203fe11646a86937bf04db0079adef295f426da68a92b40e3b181f337daa7` |
+| `jasonish/suricata` | 8.0.8 | `sha256:d5a3a1785299ab40918d465e54fedf8e3afeeedba76bb64b0cc74dbc20bda2c3` |
+| `falcosecurity/falco` | 0.45.2 | `sha256:1562a643953f938e02f47319b5214d93a235f11f646d60e9b8a516fd5a64698e` |
+| `fluent/fluent-bit` | 5.2.1 | `sha256:8db4e4fc1009fd6dabac7e6a3366ad006ca0c3a140ea938db79044d52964943d` |
+| `tecnativa/docker-socket-proxy` | 3.4 (se usa en F3) | `sha256:027f9fa5ee70be5836eeaa10ce889d7a83f34a8db16a7f412818b92997e0beab` |
+| Python | alembic 1.20.1, SQLAlchemy 2.1.10, pySigma 2.4.0, defusedxml 0.7.1, nats-py 2.17.0, psycopg 3.3.9 | `uv.lock` |
+| Catálogos | ATT&CK Enterprise 20.1, CAPEC 3.9, CWE 5.0, EPSS diario (modelo v2026.06.15) | sha256 en `config/catalogs.yaml` |
+
+Interfaces verificadas en F1: salida `nats` de fluent-bit 5.2.1 (`host`, `port`; subject = tag; carga = arreglo JSON de
+`[timestamp, registro]`); `SigmaMatcher(collection).match(Event(timestamp, EventLogSource(category=...), data))` en pySigma 2.4.0;
+`js.subscribe(..., durable=, manual_ack=True)` y `StreamConfig` en nats-py 2.17.0; múltiples `-i` (AF_PACKET) en Suricata 8.0.8.
+
 ## Versiones fijadas (F0)
 | Pieza | Versión | Digest / revisión |
 |---|---|---|

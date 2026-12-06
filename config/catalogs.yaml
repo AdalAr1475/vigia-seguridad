@@ -1,0 +1,25 @@
+# Catálogos de conocimiento descargados por `make sync-catalogs` (único momento con egress, perfil sync).
+# Versiones fijadas; sha256 verificado en cada descarga (vacío = se registra en el manifiesto y debe fijarse aquí).
+# Licencias: ATT&CK (MITRE ATT&CK Terms of Use), CAPEC y CWE (MITRE Terms of Use), EPSS (FIRST, uso libre).
+catalogs:
+  attack_enterprise:
+    version: "20.1"
+    url: https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-20.1.json
+    file: enterprise-attack-20.1.json
+    sha256: 539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5
+  capec:
+    version: "3.9"
+    url: https://capec.mitre.org/data/xml/capec_v3.9.xml
+    file: capec_v3.9.xml
+    sha256: 70279a2dff0cb0ad79e546adb07828335a704ad5210e047e09e986172fc9e34d
+  cwe:
+    version: "5.0"
+    url: https://cwe.mitre.org/data/xml/cwec_v5.0.xml.zip
+    file: cwec_v5.0.xml.zip
+    sha256: bcda44c9abf61ff977f50c3c6649eea5a97a7b0626b0396c2c3ec4bfb973a3dc
+  epss:
+    # Diario: la fecha resuelta y el model_version quedan en el manifiesto. Para experimentos, fijar EPSS_DATE.
+    version: daily
+    url: https://epss.empiricalsecurity.com/epss_scores-{date}.csv.gz
+    file: epss_scores-{date}.csv.gz
+    sha256: ""
