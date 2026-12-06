@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import psycopg
 import pytest
 from psycopg import errors
@@ -9,6 +11,7 @@ from psycopg import errors
 from vigia.gcs.evidence import Evidence, EvidenceKind
 
 pytestmark = pytest.mark.integration
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 EXPECTED_TABLES = {
     "assets",
@@ -38,7 +41,8 @@ def _insert_evidence(conn: psycopg.Connection, ev: Evidence, ev_id: str | None =
 
 
 def test_migration_head_and_tables(owner_db: psycopg.Connection) -> None:
-    assert owner_db.execute("SELECT version_num FROM alembic_version").fetchone() == ("0001",)
+    heads = sorted(p.name.split("_", 1)[0] for p in (REPO_ROOT / "db" / "migrations" / "versions").glob("0*.py"))
+    assert owner_db.execute("SELECT version_num FROM alembic_version").fetchone() == (heads[-1],)
     rows = owner_db.execute("SELECT tablename FROM pg_tables WHERE schemaname = 'public'").fetchall()
     assert {r[0] for r in rows} >= EXPECTED_TABLES
 

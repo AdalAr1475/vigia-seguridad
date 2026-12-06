@@ -1,0 +1,17 @@
+# VIGÍA — reglas locales de Falco (se cargan además de las reglas por defecto de la imagen).
+# No se añaden excepciones a reglas por defecto: los falsos positivos se eliminan en su causa
+# (p. ej., el healthcheck de postgres llama al binario pg_isready y no al wrapper perl que lee /etc/shadow).
+
+- rule: VIGIA shell spawned by a lab web application
+  desc: >
+    An interactive or scripted shell started by the runtime of a lab target (node, php-fpm/apache, python/uvicorn),
+    typical of successful command injection or RCE.
+  condition: >
+    spawned_process and container
+    and proc.name in (sh, bash, dash, ash)
+    and proc.pname in (node, php, php-fpm, apache2, httpd, python, python3, uvicorn)
+  output: >
+    Shell spawned by web runtime (proc=%proc.name parent=%proc.pname cmdline=%proc.cmdline
+    container_id=%container.id user_uid=%user.uid)
+  priority: CRITICAL
+  tags: [container, process, mitre_execution, T1059.004]

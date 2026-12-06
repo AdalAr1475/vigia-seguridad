@@ -1,0 +1,28 @@
+# Activos protegidos (INV-6 ¬Π(θ), INV-7 b): ninguna acción automática puede tomarlos como parámetro.
+# Una acción cuyo parámetro coincide aquí requiere aprobación humana (y algunas, como bloquear al gateway, nunca
+# deben aprobarse). Se compara por igualdad exacta (contenedores, activos) o pertenencia a red (CIDR).
+assets:          # nombres del inventario
+  - gateway
+  - postgres
+containers:      # servicios de VIGÍA y del plano de control (nunca aislar/pausar)
+  - gateway
+  - postgres
+  - nats
+  - orchestrator
+  - broker
+  - docker-socket-proxy
+  - console
+  - ingest
+  - fluent-bit
+  - suricata
+  - falco
+  - llm
+  - promptguard
+networks:        # IPs que nunca se bloquean
+  - 127.0.0.0/8
+  - 0.0.0.0/8
+  - 172.30.10.1/32     # puerta de enlace del bridge br-edge
+  - 172.30.20.1/32     # puerta de enlace del bridge br-lab
+  - 172.30.10.10/32    # gateway (lado edge)
+  - 172.30.20.10/32    # gateway (lado target)
+  - ::1/128

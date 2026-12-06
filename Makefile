@@ -12,10 +12,10 @@ COMPOSE_FILES += -f docker-compose.nvidia.yml
 endif
 
 DC      := docker compose $(COMPOSE_FILES) --profile $(PROFILE)
-DC_ALL  := docker compose $(COMPOSE_FILES) --profile cpu --profile gpu --profile sync --profile test
+DC_ALL  := docker compose $(COMPOSE_FILES) --profile cpu --profile gpu --profile lab --profile sensors --profile sync --profile test
 UV      := uv
 
-.PHONY: help env check-env up down ps logs sync-models sync-hf lint fmt typecheck test test-unit test-integration \
+.PHONY: help env check-env up up-core down ps logs sync-models sync-hf lint fmt typecheck test test-unit test-integration \
         migrate sync-catalogs scan scenario inject e2e exp tables audit-verify
 
 help: ## List targets
@@ -34,9 +34,16 @@ env: ## Create .env with random secrets, or add secrets missing from an existing
 check-env:
 	@test -f .env || { echo "missing .env — run: make env"; exit 1; }
 
-up: check-env ## Start core services for PROFILE=cpu|gpu and wait until healthy
-	$(DC) up -d --wait --wait-timeout 600 postgres nats $(if $(filter gpu,$(PROFILE)),llm-gpu llm-gpu-coder,llm-cpu)
-	@$(DC) ps
+LLM_SERVICES := $(if $(filter gpu,$(PROFILE)),llm-gpu llm-gpu-coder,llm-cpu)
+DC_UP := $(DC) --profile lab --profile sensors
+
+up: check-env ## Start core + lab + sensors for PROFILE=cpu|gpu (migrations included) and wait until healthy
+	$(DC_UP) build migrate gateway vulnapp attacker
+	$(DC_UP) up -d --wait --wait-timeout 600 --remove-orphans
+	@$(DC_UP) ps
+
+up-core: check-env ## Only data plane + LLM (no lab, no sensors)
+	$(DC) up -d --wait --wait-timeout 600 postgres nats $(LLM_SERVICES)
 
 down: ## Stop everything (volumes are kept)
 	$(DC_ALL) down --remove-orphans

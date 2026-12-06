@@ -1,0 +1,1 @@
+{"ts":"2026-12-06T01:05:48+00:00","msec":"1796519148.315","request_id":"e3b34c56a0c26a3fe668da8c3fcbe9ac","c-ip":"172.30.10.100","s-port":"8083","cs-host":"gateway","cs-method":"GET","cs-uri-stem":"/","cs-uri-query":"","cs-uri":"/","cs-version":"HTTP/1.1","sc-status":"404","sc-bytes":"22","cs-user-agent":"curl/8.14.1","cs-referer":"","upstream":"172.30.20.23:8000"}

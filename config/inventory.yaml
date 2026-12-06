@@ -1,0 +1,73 @@
+# Inventario de activos (CLAUDE.md §4, §5.3). Fuente de verdad para:
+#  - resolución de activos en alertas (IP / puerto del gateway),
+#  - k(a) criticidad ∈ [0,1] y x(a) exposición ∈ {0,1} en Ec. (1) y (3),
+#  - rutas HTTP válidas como parámetros de acción (INV-7) y objetivos de ZAP (§5.1 paso 5).
+# Las rutas se escriben normalizadas: empiezan con "/", sin query ni fragmento.
+assets:
+  - name: juice-shop
+    kind: container
+    criticality: 0.6
+    exposure: 1
+    network: lab_target
+    ipv4: [172.30.20.21]
+    gateway_port: 8081
+    upstream: "http://juice-shop:3000"
+    language: javascript
+    repo: lab/targets/juice-shop
+    routes:
+      - /rest/products/search
+      - /rest/user/login
+      - /rest/user/whoami
+      - /api/Users
+      - /api/Feedbacks
+      - /api/BasketItems
+      - /ftp
+      - /profile
+
+  - name: dvwa
+    kind: container
+    criticality: 0.5
+    exposure: 1
+    network: lab_target
+    ipv4: [172.30.20.22]
+    gateway_port: 8082
+    upstream: "http://dvwa:80"
+    language: php
+    repo: lab/targets/dvwa
+    routes:
+      - /login.php
+      - /vulnerabilities/sqli/
+      - /vulnerabilities/sqli_blind/
+      - /vulnerabilities/xss_r/
+      - /vulnerabilities/xss_s/
+      - /vulnerabilities/exec/
+      - /vulnerabilities/fi/
+      - /vulnerabilities/upload/
+
+  - name: vulnapp
+    kind: container
+    criticality: 0.7
+    exposure: 1
+    network: lab_target
+    ipv4: [172.30.20.23]
+    gateway_port: 8083
+    upstream: "http://vulnapp:8000"
+    language: python
+    repo: lab/vulnapp
+    # Las rutas de las 30 vulnerabilidades sembradas se añaden en F2 junto con la app.
+    routes:
+      - /health
+
+  - name: gateway
+    kind: network_device
+    criticality: 0.9
+    exposure: 1
+    network: lab_edge
+    ipv4: [172.30.10.10, 172.30.20.10]
+
+  - name: postgres
+    kind: service
+    criticality: 1.0
+    exposure: 0
+    network: core
+    ipv4: []

@@ -9,6 +9,16 @@ map $http_upgrade $connection_upgrade {
     '' close;
 }
 
+# ---------------------------------------------------------------- container healthcheck (loopback only)
+# Kept out of the proxied listeners so that health probes never reach the WAF audit log or the sensors.
+server {
+    listen 127.0.0.1:8090;
+    modsecurity off;
+    access_log off;
+    location = /healthz { default_type text/plain; return 200 "OK"; }
+    location / { return 404; }
+}
+
 # ---------------------------------------------------------------- juice-shop (JS/TS)
 server {
     listen 8081;

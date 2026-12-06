@@ -1,0 +1,29 @@
+title: Path traversal or local file inclusion attempt (VIGIA gateway)
+id: 6f0c2a4e-3d1b-4c55-9a51-1f8e0b7c9a03
+status: experimental
+description: Directory traversal sequences or sensitive file names in the URL-decoded request.
+author: VIGIA
+date: 2026-12-05
+logsource:
+  category: webserver
+detection:
+  selection_query:
+    cs-uri-query|contains:
+      - "../"
+      - "..\\"
+      - "/etc/passwd"
+      - "/etc/shadow"
+      - "php://filter"
+      - "file://"
+  selection_stem:
+    cs-uri-stem|contains:
+      - "../"
+      - "/etc/passwd"
+  condition: 1 of selection_*
+falsepositives:
+  - Unknown
+level: high
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - cwe.22

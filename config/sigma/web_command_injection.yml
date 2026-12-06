@@ -1,0 +1,35 @@
+title: OS command injection attempt (VIGIA gateway)
+id: 6f0c2a4e-3d1b-4c55-9a51-1f8e0b7c9a04
+status: experimental
+description: Shell metacharacters followed by common reconnaissance commands in the URL-decoded query string.
+author: VIGIA
+date: 2026-12-05
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-query|contains:
+      - ";id"
+      - "; id"
+      - "|id"
+      - "| id"
+      - "&&id"
+      - "$(id)"
+      - "`id`"
+      - ";cat /etc"
+      - "|cat /etc"
+      - ";uname"
+      - "|uname"
+      - ";whoami"
+      - "|whoami"
+      - "nc -e"
+      - "/bin/sh"
+      - "/bin/bash"
+  condition: selection
+falsepositives:
+  - Unknown
+level: high
+tags:
+  - attack.execution
+  - attack.t1059.004
+  - cwe.78

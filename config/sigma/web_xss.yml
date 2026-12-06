@@ -1,0 +1,26 @@
+title: Cross-site scripting payload in request (VIGIA gateway)
+id: 6f0c2a4e-3d1b-4c55-9a51-1f8e0b7c9a02
+status: experimental
+description: Script injection tokens in the URL-decoded query string.
+author: VIGIA
+date: 2026-12-05
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-uri-query|contains:
+      - "<script"
+      - "javascript:"
+      - "onerror="
+      - "onload="
+      - "<iframe"
+      - "<svg"
+      - "document.cookie"
+  condition: selection
+falsepositives:
+  - Unknown
+level: medium
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - cwe.79

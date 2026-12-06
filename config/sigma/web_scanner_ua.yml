@@ -1,0 +1,28 @@
+title: Vulnerability scanner user agent (VIGIA gateway)
+id: 6f0c2a4e-3d1b-4c55-9a51-1f8e0b7c9a05
+status: experimental
+description: Well-known offensive scanner user agents hitting a lab target.
+author: VIGIA
+date: 2026-12-05
+logsource:
+  category: webserver
+detection:
+  selection:
+    cs-user-agent|contains:
+      - "sqlmap"
+      - "nikto"
+      - "nuclei"
+      - "gobuster"
+      - "dirbuster"
+      - "ffuf"
+      - "wfuzz"
+      - "masscan"
+      - "zgrab"
+      - "nmap scripting engine"
+  condition: selection
+falsepositives:
+  - Authorized scans (the lab ZAP instance is identified by its source IP, not its user agent)
+level: medium
+tags:
+  - attack.reconnaissance
+  - attack.t1595.002

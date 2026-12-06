@@ -1,0 +1,19 @@
+# VIGÍA — reglas locales de Suricata (vía rápida). Rango de sid reservado: 9100001-9199999.
+# Solo inspeccionan tráfico del laboratorio (br-edge, br-lab). Las web se anclan a los listeners del gateway en el
+# segmento edge para no duplicar la alerta en el tramo gateway→objetivo (y porque las bloqueadas no llegan a br-lab).
+# metadata mitre_technique_id / mitre_tactic_id: el ingest las mapea a `alerts.attack_id`.
+
+alert http 172.30.10.0/24 any -> 172.30.10.10 [8081,8082,8083] (msg:"VIGIA WEB SQL injection attempt in URI"; flow:established,to_server; http.uri; pcre:"/(?:['\x22]\s*(?:or|and)\s|union\s+(?:all\s+)?select|sleep\s*\(|benchmark\s*\(|information_schema|sqlite_master)/i"; classtype:web-application-attack; sid:9100001; rev:1; metadata:mitre_tactic_id TA0001, mitre_technique_id T1190, cwe CWE-89;)
+
+alert http 172.30.10.0/24 any -> 172.30.10.10 [8081,8082,8083] (msg:"VIGIA WEB cross-site scripting attempt in URI"; flow:established,to_server; http.uri; pcre:"/<\s*(?:script|iframe|svg)|javascript:|on(?:error|load)\s*=/i"; classtype:web-application-attack; sid:9100002; rev:1; metadata:mitre_tactic_id TA0001, mitre_technique_id T1190, cwe CWE-79;)
+
+alert http 172.30.10.0/24 any -> 172.30.10.10 [8081,8082,8083] (msg:"VIGIA WEB path traversal attempt"; flow:established,to_server; http.uri.raw; pcre:"/(?:\.\.\/|\.\.%2f|%2e%2e%2f|%2e%2e\/|\/etc\/passwd)/i"; classtype:web-application-attack; sid:9100003; rev:1; metadata:mitre_tactic_id TA0001, mitre_technique_id T1190, cwe CWE-22;)
+
+alert http 172.30.10.0/24 any -> 172.30.10.10 [8081,8082,8083] (msg:"VIGIA WEB OS command injection attempt"; flow:established,to_server; http.uri; pcre:"/(?:[\x3b|`]|\$\(|&&)\s*(?:id|whoami|uname|cat\s+\/etc|nc\s+-e|\/bin\/(?:ba)?sh)\b/i"; classtype:web-application-attack; sid:9100004; rev:1; metadata:mitre_tactic_id TA0002, mitre_technique_id T1059.004, cwe CWE-78;)
+
+alert http 172.30.10.0/24 any -> 172.30.10.10 [8081,8082,8083] (msg:"VIGIA WEB offensive scanner user agent"; flow:established,to_server; http.user_agent; pcre:"/sqlmap|nikto|nuclei|gobuster|dirbuster|ffuf|wfuzz|masscan|zgrab/i"; classtype:web-application-activity; sid:9100005; rev:1; metadata:mitre_tactic_id TA0043, mitre_technique_id T1595.002;)
+
+alert tcp 172.30.10.0/24 any -> 172.30.10.10 any (msg:"VIGIA NET TCP SYN sweep against the gateway"; flags:S,12; threshold:type both, track by_src, count 20, seconds 5; classtype:attempted-recon; sid:9100006; rev:1; metadata:mitre_tactic_id TA0007, mitre_technique_id T1046;)
+
+# Segmentación: nada del segmento edge debe hablar directo con los objetivos (solo el gateway, .10, cruza).
+alert ip 172.30.10.0/24 any -> [172.30.20.21,172.30.20.22,172.30.20.23] any (msg:"VIGIA NET lab segmentation violation (edge to target)"; classtype:policy-violation; sid:9100007; rev:1; metadata:mitre_tactic_id TA0008, mitre_technique_id T1210;)
