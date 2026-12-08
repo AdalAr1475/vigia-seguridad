@@ -3,6 +3,11 @@
 #  - k(a) criticidad ∈ [0,1] y x(a) exposición ∈ {0,1} en Ec. (1) y (3),
 #  - rutas HTTP válidas como parámetros de acción (INV-7) y objetivos de ZAP (§5.1 paso 5).
 # Las rutas se escriben normalizadas: empiezan con "/", sin query ni fragmento.
+# `repo` es el código que escanea `make scan`: para juice-shop y dvwa se extrae de la imagen fijada (D-019,
+# `make targets`); para vulnapp es solo el árbol de la variante (la verdad de referencia queda fuera, D-018).
+# `scan_port` es el listener del gateway reservado a ZAP (DetectionOnly, D-020). `endpoints` asocia de forma
+# declarativa cada punto de entrada con su manejador en el código (`archivo[:función]`, relativo a `repo`) y da
+# valores benignos de ejemplo para sembrar el escaneo dirigido.
 assets:
   - name: juice-shop
     kind: container
@@ -11,9 +16,10 @@ assets:
     network: lab_target
     ipv4: [172.30.20.21]
     gateway_port: 8081
+    scan_port: 9081
     upstream: "http://juice-shop:3000"
     language: javascript
-    repo: lab/targets/juice-shop
+    repo: data/targets/juice-shop
     routes:
       - /rest/products/search
       - /rest/user/login
@@ -23,6 +29,9 @@ assets:
       - /api/BasketItems
       - /ftp
       - /profile
+    endpoints:
+      - {route: /rest/products/search, method: GET, params: {q: apple}, handler: routes/search.ts}
+      - {route: /rest/user/login, method: POST, encoding: json, params: {email: alice@juice-sh.op, password: secret}, handler: routes/login.ts}
 
   - name: dvwa
     kind: container
@@ -31,9 +40,11 @@ assets:
     network: lab_target
     ipv4: [172.30.20.22]
     gateway_port: 8082
+    scan_port: 9082
     upstream: "http://dvwa:80"
     language: php
-    repo: lab/targets/dvwa
+    repo: data/targets/dvwa
+    # Sin endpoints: DVWA exige sesión y nivel de seguridad; la confirmación dinámica autenticada queda fuera de F2.
     routes:
       - /login.php
       - /vulnerabilities/sqli/
@@ -51,12 +62,56 @@ assets:
     network: lab_target
     ipv4: [172.30.20.23]
     gateway_port: 8083
+    scan_port: 9083
     upstream: "http://vulnapp:8000"
     language: python
-    repo: lab/vulnapp
-    # Las rutas de las 30 vulnerabilidades sembradas se añaden en F2 junto con la app.
+    repo: lab/vulnapp/app
     routes:
       - /health
+      - /users/lookup
+      - /login
+      - /admin/login
+      - /products
+      - /products/search
+      - /orders
+      - /greet
+      - /search
+      - /error
+      - /comments
+      - /files/read
+      - /files/download
+      - /files/upload
+      - /files/archive
+      - /reports/view
+      - /tools/ping
+      - /tools/dns
+      - /tools/trace
+      - /tools/fetch
+      - /preview
+      - /avatar
+      - /webhooks/test
+      - /soap
+      - /prefs/import
+      - /config/load
+      - /import/xml
+      - /invoices
+      - /me
+    endpoints:
+      - {route: /users/lookup, params: {name: alice}, handler: "users.py:get_user"}
+      - {route: /login, method: POST, encoding: form, params: {username: alice, password: secret}, handler: "users.py:login"}
+      - {route: /products/search, params: {q: apple}, handler: "products.py:search_products"}
+      - {route: /products, params: {order: name, direction: asc}, handler: "products.py:sort_products"}
+      - {route: /orders, params: {user_id: "2"}, handler: "orders.py:order_history"}
+      - {route: /greet, params: {name: guest}, handler: "pages.py:greet"}
+      - {route: /search, params: {q: apple}, handler: "pages.py:search_page"}
+      - {route: /error, params: {msg: oops}, handler: "pages.py:error_page"}
+      - {route: /files/read, params: {name: readme.txt}, handler: "files.py:read_file"}
+      - {route: /files/download, params: {path: readme.txt}, handler: "files.py:download"}
+      - {route: /files/archive, method: POST, encoding: form, params: {name: backup}, handler: "files.py:archive"}
+      - {route: /reports/view, params: {template: summary.html}, handler: "reports.py:report"}
+      - {route: /tools/ping, params: {host: 127.0.0.1}, handler: "net.py:ping"}
+      - {route: /tools/dns, params: {domain: localhost}, handler: "net.py:dns_lookup"}
+      - {route: /tools/trace, params: {host: 127.0.0.1}, handler: "net.py:traceroute"}
 
   - name: gateway
     kind: network_device

@@ -54,3 +54,46 @@ server {
     }
     include includes/location_common.conf;
 }
+
+# ---------------------------------------------------------------- DAST confirmation path (D-020)
+# One listener per target for the ZAP daemon only (allow-listed by its fixed lab_edge address). The WAF runs in
+# DetectionOnly here: it still evaluates and logs every request (so the sensors see the scan), but does not block,
+# because the goal of a targeted scan is to confirm that the code is exploitable, not that the WAF works.
+server {
+    listen 9081;
+    server_name juice-shop-scan;
+    allow 172.30.10.50;
+    deny all;
+    modsecurity_rules 'SecRuleEngine DetectionOnly';
+    location / {
+        client_max_body_size 10m;
+        include /etc/nginx/vigia_proxy.conf;
+        proxy_pass http://juice-shop:3000;
+    }
+}
+
+server {
+    listen 9082;
+    server_name dvwa-scan;
+    allow 172.30.10.50;
+    deny all;
+    modsecurity_rules 'SecRuleEngine DetectionOnly';
+    location / {
+        client_max_body_size 10m;
+        include /etc/nginx/vigia_proxy.conf;
+        proxy_pass http://dvwa:80;
+    }
+}
+
+server {
+    listen 9083;
+    server_name vulnapp-scan;
+    allow 172.30.10.50;
+    deny all;
+    modsecurity_rules 'SecRuleEngine DetectionOnly';
+    location / {
+        client_max_body_size 10m;
+        include /etc/nginx/vigia_proxy.conf;
+        proxy_pass http://vulnapp:8000;
+    }
+}

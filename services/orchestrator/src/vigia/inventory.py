@@ -60,6 +60,40 @@ def _route(value: str) -> str:
 
 Route = Annotated[str, AfterValidator(_route)]
 
+_PARAM_NAME = r"^[A-Za-z_][A-Za-z0-9_.\-\[\]]{0,63}$"
+
+
+class ParamEncoding(StrEnum):
+    QUERY = "query"
+    FORM = "form"
+    JSON = "json"
+
+
+class Endpoint(BaseModel):
+    """A reachable entry point of an asset, used for targeted DAST confirmation (CLAUDE.md §5.1 step 5).
+
+    `handler` maps code to the endpoint deterministically: `path/in/repo[:function]`. A finding whose location is in
+    that file (and, if given, inside that function) is considered reachable through this endpoint. `params` holds benign
+    sample values that seed the scanner; the scanner itself generates the attack payloads.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    route: Route
+    method: str = Field(default="GET", pattern=r"^(GET|POST|PUT|PATCH|DELETE)$")
+    encoding: ParamEncoding = ParamEncoding.QUERY
+    params: dict[Annotated[str, Field(pattern=_PARAM_NAME)], str] = Field(default_factory=dict)
+    handler: str = Field(pattern=r"^[A-Za-z0-9_./\-]+(:[A-Za-z_][A-Za-z0-9_]*)?$")
+
+    @property
+    def handler_file(self) -> str:
+        return self.handler.split(":", 1)[0]
+
+    @property
+    def handler_function(self) -> str | None:
+        parts = self.handler.split(":", 1)
+        return parts[1] if len(parts) == 2 else None
+
 
 class Asset(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -71,10 +105,21 @@ class Asset(BaseModel):
     network: str
     ipv4: tuple[IPv4Address, ...] = ()
     gateway_port: int | None = Field(default=None, ge=1, le=65535)
+    scan_port: int | None = Field(default=None, ge=1, le=65535)  # DAST-only listener of the gateway (D-020)
     upstream: str | None = None
     language: str | None = None
     repo: str | None = None
     routes: tuple[Route, ...] = ()
+    endpoints: tuple[Endpoint, ...] = ()
+
+    @model_validator(mode="after")
+    def _endpoints_use_inventory_routes(self) -> Self:
+        for ep in self.endpoints:
+            if ep.route not in self.routes:
+                raise ValueError(f"{self.name}: endpoint route {ep.route!r} is not in routes")
+        if self.endpoints and (self.scan_port is None or self.repo is None):
+            raise ValueError(f"{self.name}: endpoints need scan_port and repo")
+        return self
 
     def has_route(self, route: str) -> bool:
         return normalize_route(route) in self.routes
@@ -93,7 +138,7 @@ class Inventory(BaseModel):
         ips = [ip for a in self.assets for ip in a.ipv4]
         if len(ips) != len(set(ips)):
             raise ValueError("an IP is assigned to more than one asset")
-        ports = [a.gateway_port for a in self.assets if a.gateway_port is not None]
+        ports = [p for a in self.assets for p in (a.gateway_port, a.scan_port) if p is not None]
         if len(ports) != len(set(ports)):
             raise ValueError("a gateway port is assigned to more than one asset")
         return self
@@ -108,7 +153,7 @@ class Inventory(BaseModel):
 
     @cached_property
     def _by_port(self) -> dict[int, Asset]:
-        return {a.gateway_port: a for a in self.assets if a.gateway_port is not None}
+        return {p: a for a in self.assets for p in (a.gateway_port, a.scan_port) if p is not None}
 
     def get(self, name: str) -> Asset | None:
         return self._by_name.get(name)
@@ -121,6 +166,7 @@ class Inventory(BaseModel):
         return self._by_ip.get(addr) if isinstance(addr, IPv4Address) else None
 
     def by_gateway_port(self, port: int) -> Asset | None:
+        """Asset behind a gateway listener (production or DAST listener)."""
         return self._by_port.get(port)
 
     @property
