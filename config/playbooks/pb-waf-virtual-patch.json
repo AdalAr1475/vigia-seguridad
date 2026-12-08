@@ -1,0 +1,1 @@
+{"type":"playbook","spec_version":"2.0","id":"pb-waf-virtual-patch","name":"Virtual WAF patch","level":"N1","action":"waf_virtual_patch","parameters":{"asset":"inventory_asset","route":"inventory_route"},"rollback":"remove generated rule and reload"}

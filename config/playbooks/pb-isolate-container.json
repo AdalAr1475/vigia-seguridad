@@ -1,0 +1,1 @@
+{"type":"playbook","spec_version":"2.0","id":"pb-isolate-container","name":"Isolate target container","level":"N2","action":"isolate_container","parameters":{"container":"inventory_container"},"rollback":"reconnect lab_target"}

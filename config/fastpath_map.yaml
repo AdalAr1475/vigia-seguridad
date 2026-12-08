@@ -1,0 +1,5 @@
+# Only locally maintained sensor rules may select an automatic playbook.
+rules:
+  "suricata:sid:9100001": pb-block-ip
+  "modsecurity:crs:942100": pb-block-ip
+  "sigma:sigma:6f0c2a4e-3d1b-4c55-9a51-1f8e0b7c9a01": pb-block-ip

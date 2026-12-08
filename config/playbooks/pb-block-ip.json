@@ -1,0 +1,1 @@
+{"type":"playbook","spec_version":"2.0","id":"pb-block-ip","name":"Block source IP temporarily","level":"N1","action":"block_ip","parameters":{"ip":"ip_address"},"rollback":"remove nftables element or wait for timeout"}

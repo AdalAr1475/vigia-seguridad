@@ -12,7 +12,7 @@ COMPOSE_FILES += -f docker-compose.nvidia.yml
 endif
 
 DC      := docker compose $(COMPOSE_FILES) --profile $(PROFILE)
-DC_ALL  := docker compose $(COMPOSE_FILES) --profile cpu --profile gpu --profile lab --profile sensors --profile sync --profile test
+DC_ALL  := docker compose $(COMPOSE_FILES) --profile cpu --profile gpu --profile lab --profile sensors --profile sync --profile test --profile response
 UV      := uv
 
 .PHONY: check-rules
@@ -36,10 +36,10 @@ check-env:
 	@test -f .env || { echo "missing .env — run: make env"; exit 1; }
 
 LLM_SERVICES := $(if $(filter gpu,$(PROFILE)),llm-gpu llm-gpu-coder,llm-cpu)
-DC_UP := $(DC) --profile lab --profile sensors
+DC_UP := $(DC) --profile lab --profile sensors --profile response
 
 up: check-env ## Start core + lab + sensors for PROFILE=cpu|gpu (migrations included) and wait until healthy
-	$(DC_UP) build migrate gateway vulnapp attacker
+	$(DC_UP) build migrate gateway gateway-control vulnapp attacker
 	$(DC_UP) up -d --wait --wait-timeout 600 --remove-orphans
 	@$(DC_UP) ps
 
@@ -123,8 +123,19 @@ scan: check-env ## Detection pipeline on TARGET (static scan, adjudication, veri
 	$(DC) run --rm migrate
 	$(DC) --profile tools run --rm scan $(SCAN_ARGS)
 
+# D4-01 exercises a synthetic sensor event, containment and TTL rollback. For an accelerated
+# verification run: `make down && VIGIA_N1_TTL_SECONDS=5 make up && make scenario`.
+ID ?= d4-01
+scenario: check-env ## Run a D4 lab scenario (ID=d4-01)
+	@test "$(ID)" = d4-01 || { echo "unknown scenario: $(ID)"; exit 2; }
+	$(UV) run pytest -m e2e tests/e2e/test_f3_response.py
+
+# Report fast-path samples from this deployment, using the PostgreSQL clock at both endpoints.
+.PHONY: response-latency
+response-latency: check-env ## Count verified blocks and report continuous p95 (milliseconds)
+	$(DC) exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -c "$$1"' sh "SELECT count(*) AS verified_blocks, percentile_cont(0.95) WITHIN GROUP (ORDER BY (report_json->>'fastpath_latency_ms')::float8) AS p95_ms FROM incidents WHERE report_json ? 'fastpath_latency_ms'"
+
 # ---- Targets of later phases: fail loudly instead of pretending to work ----
-scenario:       ; @echo "make scenario: not implemented yet (phase F3)"; exit 2
 inject:         ; @echo "make inject: not implemented yet (phase F6)"; exit 2
 exp:            ; @echo "make exp: not implemented yet (phase F6)"; exit 2
 tables:         ; @echo "make tables: not implemented yet (phase F6)"; exit 2

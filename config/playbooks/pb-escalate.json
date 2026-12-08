@@ -1,0 +1,1 @@
+{"type":"playbook","spec_version":"2.0","id":"pb-escalate","name":"Escalate to analyst","level":"N0","action":"escalate","parameters":{},"rollback":null}

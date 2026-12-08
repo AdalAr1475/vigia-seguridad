@@ -1,0 +1,1 @@
+{"type":"playbook","spec_version":"2.0","id":"pb-pause-container","name":"Pause target container","level":"N2","action":"pause_container","parameters":{"container":"inventory_container"},"rollback":"unpause"}

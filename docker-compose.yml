@@ -23,6 +23,9 @@ networks:
         - subnet: 172.30.30.0/24   # fixed: the ZAP API is allow-listed to this subnet
   control:
     internal: true          # broker <-> socket proxy <-> gateway agent (F3)
+    ipam:
+      config:
+        - subnet: 172.30.40.0/24
   lab_edge:                 # attacker / zap side of the gateway (D-012)
     internal: true
     driver_opts:
@@ -217,6 +220,7 @@ services:
     networks:
       lab_edge: {ipv4_address: 172.30.10.10}
       lab_target: {ipv4_address: 172.30.20.10}
+      control: {ipv4_address: 172.30.40.10}
     depends_on:
       juice-shop: {condition: service_started}
       dvwa: {condition: service_started}
@@ -226,6 +230,63 @@ services:
       interval: 5s
       timeout: 3s
       retries: 30
+
+  # Shares only the gateway network namespace; holds CAP_NET_ADMIN for fixed nftables operations.
+  gateway-control:
+    profiles: [lab]
+    build: {context: lab/gateway/control}
+    image: vigia-gateway-control:local
+    network_mode: "service:gateway"
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]
+    depends_on:
+      gateway: {condition: service_healthy}
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  broker:
+    <<: *hardening
+    profiles: [response]
+    image: vigia-orchestrator:local
+    command: ["python", "-m", "vigia.broker"]
+    environment:
+      VIGIA_CONFIG: /app/config/vigia.yaml
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:?run make env}
+      VIGIA_APP_DB_USER: vigia_app
+      VIGIA_APP_DB_PASSWORD: ${VIGIA_APP_DB_PASSWORD:?run make env}
+      GATEWAY_CONTROL_URL: http://172.30.40.10:8091
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    networks: [core, control]
+    depends_on:
+      postgres: {condition: service_healthy}
+      gateway-control: {condition: service_started}
+
+  orchestrator:
+    <<: *hardening
+    profiles: [response]
+    image: vigia-orchestrator:local
+    command: ["python", "-m", "vigia.response"]
+    environment:
+      VIGIA_LLM_BACKEND: ${VIGIA_LLM_BACKEND:-ollama}
+      VIGIA_CONFIG: /app/config/vigia.yaml
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:?run make env}
+      VIGIA_APP_DB_USER: vigia_app
+      VIGIA_APP_DB_PASSWORD: ${VIGIA_APP_DB_PASSWORD:?run make env}
+      NATS_URL: nats://nats:4222
+      BROKER_URL: http://broker:8092
+      VIGIA_N1_TTL_SECONDS: ${VIGIA_N1_TTL_SECONDS:-}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    networks: [core]
+    depends_on:
+      postgres: {condition: service_healthy}
+      nats: {condition: service_healthy}
+      broker: {condition: service_started}
 
   juice-shop:
     <<: *hardening
