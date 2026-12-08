@@ -30,3 +30,19 @@ async def test_planner_receives_only_typed_projection():
     prompt = client.structured.call_args.args[1][1].content
     assert "private message" not in prompt
     assert "192.0.2.1" not in prompt
+
+
+def test_modsecurity_addresses_come_from_named_fields():
+    from vigia.response.investigation import ModSecurityExtraction, transaction_indicators
+
+    tx = {"client_ip": "192.0.2.1", "host_ip": "2001:db8::1", "server_id": "a" * 40}
+    output = ModSecurityExtraction.model_validate(
+        {
+            "address_fields": ["client_ip", "host_ip"],
+            "other_indicators": [{"kind": "user", "value": tx["server_id"]}],
+        }
+    )
+    assert [(i.kind, i.value) for i in transaction_indicators(tx, output)] == [
+        ("ipv4", "192.0.2.1"),
+        ("ipv6", "2001:db8::1"),
+    ]
