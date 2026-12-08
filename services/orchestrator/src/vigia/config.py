@@ -99,6 +99,31 @@ class LLMSettings(_Strict):
         return self.backends[self.backend]
 
 
+class EmbeddingSettings(_Strict):
+    """Embedding model for the RAG knowledge base (CLAUDE.md §2.2). Served by Ollama (`/api/embed`) or by an
+    OpenAI-compatible server (`/v1/embeddings`), depending on the active LLM backend."""
+
+    base_urls: dict[LLMBackendName, str]
+    models: dict[LLMBackendName, str]
+    dimension: int = Field(gt=0, le=4096)
+    batch_size: int = Field(default=32, gt=0, le=512)
+
+
+class DetectionSettings(_Strict):
+    """Detection pipeline knobs (CLAUDE.md §5.1)."""
+
+    max_slice_lines: int = Field(default=60, ge=5, le=400)  # lines of code per slice (context limit)
+    max_callers: int = Field(default=3, ge=0, le=20)  # direct callers added when there is no codeFlow
+    caller_context_lines: int = Field(default=2, ge=0, le=20)  # lines around each caller call site
+    window_lines: int = Field(default=12, ge=1, le=200)  # window around the sink when no function encloses it
+    rag_top_k: int = Field(default=3, ge=0, le=10)
+    max_adjudications: int | None = Field(default=None, ge=0)  # None = adjudicate every candidate group
+    adjudicator_max_tokens: int = Field(default=600, gt=0)
+    max_tokens_per_finding: int = Field(default=12000, gt=0)  # prompt + completion over all k samples of one finding
+    dast_timeout_s: float = Field(default=300, gt=0)
+    scanner_timeout_s: float = Field(default=7200, gt=0)
+
+
 def _sums_to_one(values: list[float], name: str) -> None:
     if not math.isclose(sum(values), 1.0, abs_tol=1e-9):
         raise ValueError(f"{name} must sum to 1 (got {sum(values)})")
@@ -117,6 +142,8 @@ class VigiaConfig(_Strict):
     budget: Budget
     llm_budget: LLMBudget
     llm: LLMSettings
+    embeddings: EmbeddingSettings
+    detection: DetectionSettings = DetectionSettings()
 
     @model_validator(mode="after")
     def _weights(self) -> Self:
@@ -132,7 +159,9 @@ def load_config(path: str | Path | None = None) -> VigiaConfig:
     """Load and validate the configuration.
 
     Resolution order for the path: explicit argument, ``VIGIA_CONFIG`` env var, repo default.
-    ``VIGIA_LLM_BACKEND`` overrides ``llm.backend``.
+    ``VIGIA_LLM_BACKEND`` overrides ``llm.backend``. ``VIGIA_DELIBERATIVE_TIMEOUT_S`` overrides
+    ``llm_budget.deliberative_timeout_s`` for hardware below the reference one (D-017); it can only be set per machine
+    and is recorded with every call (the effective budget is part of the run record).
     """
     resolved = Path(path or os.environ.get("VIGIA_CONFIG") or DEFAULT_CONFIG_PATH)
     raw = yaml.safe_load(resolved.read_text(encoding="utf-8"))
@@ -141,4 +170,11 @@ def load_config(path: str | Path | None = None) -> VigiaConfig:
     backend_override = os.environ.get("VIGIA_LLM_BACKEND")
     if backend_override:
         raw.setdefault("llm", {})["backend"] = backend_override
+    timeout_override = os.environ.get("VIGIA_DELIBERATIVE_TIMEOUT_S")
+    if timeout_override:
+        budget_s = float(timeout_override)
+        raw.setdefault("llm_budget", {})["deliberative_timeout_s"] = budget_s
+        llm = raw.setdefault("llm", {})
+        # the HTTP timeout must not cut a call the budget still allows (it would turn every slow call into an error)
+        llm["request_timeout_s"] = max(float(llm.get("request_timeout_s", 0)), budget_s)
     return VigiaConfig.model_validate(raw)

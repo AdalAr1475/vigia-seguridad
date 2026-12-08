@@ -2,6 +2,7 @@
 
 from vigia.llm.client import (
     ChatMessage,
+    EmbeddingError,
     LLMBackendError,
     LLMBudgetExceeded,
     LLMCallRecord,
@@ -16,6 +17,7 @@ from vigia.llm.client import (
 
 __all__ = [
     "ChatMessage",
+    "EmbeddingError",
     "LLMBackendError",
     "LLMBudgetExceeded",
     "LLMCallRecord",

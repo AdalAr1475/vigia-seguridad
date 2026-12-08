@@ -57,6 +57,10 @@ class LLMBackend(Protocol):
 
     async def ensure_loaded(self, base_url: str, model: str, keep_alive: str) -> None: ...
 
+    async def unload(self, base_url: str, model: str) -> None: ...
+
+    async def embed(self, base_url: str, model: str, texts: list[str], keep_alive: str) -> list[list[float]]: ...
+
 
 def strip_think(text: str) -> str:
     """Remove ``<think>…</think>`` blocks some models emit before the JSON answer."""
@@ -132,6 +136,22 @@ class OllamaBackend:
         )
         resp.raise_for_status()
 
+    async def unload(self, base_url: str, model: str) -> None:
+        # Ollama docs: keep_alive 0 unloads the model immediately (frees RAM/VRAM for CodeQL on small machines).
+        resp = await self._http.post(
+            f"{base_url}/api/generate", json={"model": model, "keep_alive": 0, "stream": False}, timeout=None
+        )
+        resp.raise_for_status()
+
+    async def embed(self, base_url: str, model: str, texts: list[str], keep_alive: str) -> list[list[float]]:
+        # Ollama 0.40 `POST /api/embed`: {"model", "input": [...]} -> {"embeddings": [[...], ...]}
+        resp = await self._http.post(
+            f"{base_url}/api/embed", json={"model": model, "input": texts, "keep_alive": keep_alive}, timeout=None
+        )
+        resp.raise_for_status()
+        vectors = resp.json()["embeddings"]
+        return [[float(x) for x in v] for v in vectors]
+
     async def chat(self, base_url: str, request: BackendRequest) -> BackendResponse:
         resp = await self._http.post(f"{base_url}/api/chat", json=build_ollama_payload(request))
         resp.raise_for_status()
@@ -155,6 +175,17 @@ class VLLMBackend:
         del model, keep_alive
         resp = await self._http.get(f"{base_url}/health")
         resp.raise_for_status()
+
+    async def unload(self, base_url: str, model: str) -> None:
+        del base_url, model  # vLLM servers keep their model resident by design (reference hardware)
+
+    async def embed(self, base_url: str, model: str, texts: list[str], keep_alive: str) -> list[list[float]]:
+        # OpenAI-compatible `POST /v1/embeddings`; not deployed on the development machine (D-022).
+        del keep_alive
+        resp = await self._http.post(f"{base_url}/v1/embeddings", json={"model": model, "input": texts})
+        resp.raise_for_status()
+        data = sorted(resp.json()["data"], key=lambda d: d["index"])
+        return [[float(x) for x in d["embedding"]] for d in data]
 
     async def chat(self, base_url: str, request: BackendRequest) -> BackendResponse:
         resp = await self._http.post(f"{base_url}/v1/chat/completions", json=build_vllm_payload(request))

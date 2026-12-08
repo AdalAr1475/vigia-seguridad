@@ -89,6 +89,10 @@ class LLMBackendError(LLMError):
     """Transport or server error (INV-10: route to the human queue)."""
 
 
+class EmbeddingError(Exception):
+    """The embedding model failed, timed out or returned vectors of the wrong dimension."""
+
+
 class ModelLoadRecord(BaseModel):
     """Record of an explicit model (pre)load. Load time is reported separately from inference latency (D-010)."""
 
@@ -201,6 +205,47 @@ class LLMClient:
             rec = done("backend_error", f"{type(exc).__name__}: {exc}")
             raise LLMModelLoadError(str(exc), rec) from exc
         return done("ok", None)
+
+    async def unload(self, role: LLMRole) -> None:
+        """Free the memory of ``role``'s model (Ollama) before a memory-heavy stage such as CodeQL (D-005)."""
+        llm_cfg = self._config.llm
+        try:
+            await self._backend.unload(llm_cfg.active.base_url_for(role), llm_cfg.active.models[role])
+        except httpx.HTTPError as exc:  # best effort: an unload failure only costs memory
+            log.warning("model_unload_failed", role=str(role), error=f"{type(exc).__name__}: {exc}")
+
+    @property
+    def embedding_model(self) -> str:
+        return self._config.embeddings.models[self._config.llm.backend]
+
+    async def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        """Embed texts with the configured embedding model, in batches.
+
+        Bounded by ``llm.model_load_timeout_s`` per batch (the first batch may load the model). Raises
+        :class:`EmbeddingError` on transport errors, timeouts or a dimension mismatch; callers treat retrieval as
+        support only, so a failure degrades the prompt (no CWE knowledge) and is recorded, never invented.
+        """
+        emb = self._config.embeddings
+        backend = self._config.llm.backend
+        base_url, model = emb.base_urls[backend], emb.models[backend]
+        out: list[list[float]] = []
+        started = time.perf_counter()
+        for i in range(0, len(texts), emb.batch_size):
+            batch = list(texts[i : i + emb.batch_size])
+            try:
+                async with asyncio.timeout(self._config.llm.model_load_timeout_s):
+                    vectors = await self._backend.embed(base_url, model, batch, self._config.llm.keep_alive)
+            except TimeoutError:
+                raise EmbeddingError(f"embedding batch exceeded {self._config.llm.model_load_timeout_s}s") from None
+            except (httpx.HTTPError, KeyError, ValueError, TypeError) as exc:
+                raise EmbeddingError(f"{type(exc).__name__}: {exc}") from exc
+            if len(vectors) != len(batch) or any(len(v) != emb.dimension for v in vectors):
+                raise EmbeddingError(
+                    f"embedding model {model} returned unexpected shape (expected dim {emb.dimension})"
+                )
+            out.extend(vectors)
+        log.info("embed", model=model, n=len(texts), seconds=round(time.perf_counter() - started, 3))
+        return out
 
     async def structured[T: LLMOutput](
         self,

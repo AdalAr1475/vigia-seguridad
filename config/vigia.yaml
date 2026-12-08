@@ -36,3 +36,23 @@ llm:
         extractor: "Qwen/Qwen3-8B-AWQ"
         adjudicator: "Qwen/Qwen2.5-Coder-7B-Instruct-AWQ"
         second_family: "meta-llama/Llama-3.1-8B-Instruct"
+
+# Embeddings for the RAG knowledge base (CWE entries, pgvector). The dimension fixes the vector column (migration 0004).
+embeddings:
+  base_urls: {ollama: "http://llm:11434", vllm: "http://llm-embed:8000"}
+  models: {ollama: "qwen3-embedding:0.6b", vllm: "Qwen/Qwen3-Embedding-0.6B"}
+  dimension: 1024
+  batch_size: 32
+
+# Detection pipeline (CLAUDE.md §5.1).
+detection:
+  max_slice_lines: 60          # lines of code per slice
+  max_callers: 3               # direct callers added when the tool gives no codeFlow
+  caller_context_lines: 2      # lines around each caller call site
+  window_lines: 12             # window around the sink when no function encloses it (e.g. PHP scripts)
+  rag_top_k: 3                 # CWE entries retrieved by similarity (the rule's own CWE is always included)
+  max_adjudications: null      # null = every candidate group; `make scan LIMIT=n` caps it per run
+  adjudicator_max_tokens: 600
+  max_tokens_per_finding: 12000 # prompt + completion over the k samples of one finding (k=5 with ~1.5k-token prompts)
+  dast_timeout_s: 300          # per targeted ZAP scan
+  scanner_timeout_s: 7200      # whole static scan (CodeQL dominates)
