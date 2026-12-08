@@ -1,0 +1,12 @@
+# Confirmación dinámica dirigida (CLAUDE.md §5.1 paso 5). Por familia de CWE (config/cwe_families.yaml), las reglas
+# activas de ZAP 2.17.1 que pueden confirmarla. Ids y CWE verificados contra /JSON/ascan/view/scanners/ de la versión
+# fijada. Familias sin regla activa útil sin servicio OAST (SSRF 40046, deserialización, secretos) no se confirman
+# dinámicamente: quedan en adjudicated/reachable.
+policies:
+  xss: [40012, 40014]
+  sql_injection: [40018]
+  os_command_injection: [90020]
+  path_traversal: [6]
+  xxe: [90023]
+attack_strength: MEDIUM
+alert_threshold: MEDIUM

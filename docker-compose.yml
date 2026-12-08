@@ -18,6 +18,9 @@ networks:
     internal: true
   tools:
     internal: true
+    ipam:
+      config:
+        - subnet: 172.30.30.0/24   # fixed: the ZAP API is allow-listed to this subnet
   control:
     internal: true          # broker <-> socket proxy <-> gateway agent (F3)
   lab_edge:                 # attacker / zap side of the gateway (D-012)
@@ -44,6 +47,7 @@ volumes:
   suricata_logs: {}
   falco_logs: {}
   fluentbit_state: {}
+  grype_db: {}
 
 services:
   # ---------------------------------------------------------------- data plane
@@ -255,6 +259,94 @@ services:
     networks:
       lab_edge: {ipv4_address: 172.30.10.100}
 
+  # ------------------------------------------------------------ tools (detection, F2)
+  # Static scanners behind an internal API; repositories mounted read-only. No egress, no LLM, no database.
+  scanner:
+    <<: *hardening
+    profiles: [tools]
+    build: {context: services/scanner}
+    image: vigia-scanner:local
+    environment:
+      CODEQL_RAM_MB: ${CODEQL_RAM_MB:-6144}   # 4096 runs out of memory on the Python security suite
+      SCANNER_THREADS: ${SCANNER_THREADS:-4}
+    volumes:
+      - ./data/targets/juice-shop:/repos/juice-shop:ro
+      - ./data/targets/dvwa:/repos/dvwa:ro
+      - ./lab/vulnapp/app:/repos/vulnapp:ro      # the variant only: ground_truth.yaml stays outside (D-018)
+      - grype_db:/grype-db:ro
+    tmpfs: ["/work:size=8g,uid=10030"]
+    cap_drop: [ALL]
+    networks: [tools]
+
+  # OWASP ZAP daemon for targeted DAST confirmation (§5.1 step 5). It reaches the targets only through the gateway's
+  # DAST listeners (D-020); its API is reachable only from `tools` and requires the API key.
+  zap:
+    <<: *hardening
+    profiles: [tools]
+    image: zaproxy/zap-stable:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+    command:
+      - zap.sh
+      - -daemon
+      - -host
+      - 172.30.30.20            # bound to the `tools` side only: unreachable (API and proxy) from lab_edge
+      - -port
+      - "8080"
+      - -config
+      - api.key=${ZAP_API_KEY:?run make env}
+      - -config
+      - api.addrs.addr.name=172\.30\.30\..*
+      - -config
+      - api.addrs.addr.regex=true
+      - -config
+      - database.recoverylog=false
+      - -silent                 # no add-on update checks or calls home (no egress anyway, INV-9)
+    networks:
+      tools: {ipv4_address: 172.30.30.20}
+      lab_edge: {ipv4_address: 172.30.10.50}
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -H \"X-ZAP-API-Key: $${ZAP_API_KEY}\" http://172.30.30.20:8080/JSON/core/view/version/ >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    environment:
+      ZAP_API_KEY: ${ZAP_API_KEY:?run make env}
+
+  # One-shot detection pipeline (`make scan TARGET=...`): orchestrator image, restricted DB role, reaches the LLM (core)
+  # and the scanner/ZAP APIs (tools). It has no actuation credentials and no lab network.
+  scan:
+    profiles: [tools]
+    image: vigia-orchestrator:local
+    entrypoint: ["python", "-m", "vigia.detection"]   # `run --rm scan --asset X` appends the arguments
+    environment:
+      VIGIA_CONFIG: /app/config/vigia.yaml
+      VIGIA_LLM_BACKEND: ${VIGIA_LLM_BACKEND:-ollama}
+      VIGIA_DELIBERATIVE_TIMEOUT_S: ${VIGIA_DELIBERATIVE_TIMEOUT_S:-}
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:?run make env}
+      VIGIA_APP_DB_USER: vigia_app
+      VIGIA_APP_DB_PASSWORD: ${VIGIA_APP_DB_PASSWORD:?run make env}
+      SCANNER_URL: http://scanner:8080
+      VIGIA_RESULTS_DIR: /app/experiments/results
+      ZAP_URL: http://172.30.30.20:8080
+      ZAP_API_KEY: ${ZAP_API_KEY:?run make env}
+    volumes:
+      - ./data/targets/juice-shop:/app/repos/juice-shop:ro
+      - ./data/targets/dvwa:/app/repos/dvwa:ro
+      - ./lab/vulnapp/app:/app/repos/vulnapp:ro
+      - ./data/catalogs:/data/catalogs:ro             # CWE 5.0 for the RAG knowledge base
+      - ./experiments/results:/app/experiments/results
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    networks:
+      core: {}
+      tools: {ipv4_address: 172.30.30.10}
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
   # ------------------------------------------------------------ sensors (fast path)
   # Suricata sniffs the lab bridges from the (VM) host namespace; Falco watches syscalls with modern eBPF.
   # Both write JSON files; fluent-bit tails them into NATS (alerts.raw.*); ingest types them into PostgreSQL.
@@ -353,7 +445,7 @@ services:
     image: ollama/ollama:0.40.21@sha256:8079c3b9ed3c128e1eb2f5f59157f5ad895b7050eb8a9fcd4c06f496b282c3fd
     entrypoint: ["/bin/sh", "/sync/ollama_pull.sh"]
     environment:
-      MODELS: ${OLLAMA_MODELS_TO_PULL:-qwen3:8b qwen2.5-coder:7b llama3.1:8b}
+      MODELS: ${OLLAMA_MODELS_TO_PULL:-qwen3:8b qwen2.5-coder:7b llama3.1:8b qwen3-embedding:0.6b}
       OLLAMA_NOPRUNE: "1"         # keep partial downloads so an interrupted sync resumes
     volumes:
       - ollama_models:/root/.ollama
@@ -370,6 +462,21 @@ services:
     volumes:
       - ./config/catalogs.yaml:/config/catalogs.yaml:ro
       - ./data/catalogs:/data/catalogs
+    networks: [egress]
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+  # Grype vulnerability database, downloaded on demand and mounted read-only by the scanner (no egress at scan time).
+  grype-db-sync:
+    profiles: [sync]
+    build: {context: services/scanner}
+    image: vigia-scanner:local
+    command: ["grype", "db", "update"]
+    environment:
+      GRYPE_DB_CACHE_DIR: /grype-db
+    volumes:
+      - grype_db:/grype-db
     networks: [egress]
     security_opt:
       - no-new-privileges:true
@@ -414,6 +521,7 @@ services:
       - ./config:/app/config:ro
       - ./docker-compose.yml:/app/docker-compose.yml:ro
       - ./db:/app/db:ro
+      - ./lab:/app/lab:ro
     networks: [core]
     security_opt:
       - no-new-privileges:true

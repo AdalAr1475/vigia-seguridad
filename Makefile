@@ -17,12 +17,12 @@ UV      := uv
 
 .PHONY: check-rules
 .PHONY: help env check-env up up-core down ps logs sync-models sync-hf lint fmt typecheck test test-unit test-integration \
-        migrate sync-catalogs scan scenario inject e2e exp tables audit-verify
+        migrate sync-catalogs sync-grype-db targets scan scenario inject e2e exp tables audit-verify
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-18s %s\n", $$1, $$2}'
 
-SECRET_KEYS := POSTGRES_PASSWORD VIGIA_APP_DB_PASSWORD
+SECRET_KEYS := POSTGRES_PASSWORD VIGIA_APP_DB_PASSWORD ZAP_API_KEY
 
 env: ## Create .env with random secrets, or add secrets missing from an existing one (never overwrites)
 	@if [ ! -f .env ]; then cp .env.example .env && chmod 600 .env && echo ".env created"; fi
@@ -93,7 +93,6 @@ check-rules: check-env ## Validate Suricata and Falco rule files with the pinned
 e2e: check-env ## End-to-end tests driven from the host (needs `make up` and `make sync-catalogs`)
 	$(UV) run pytest -m e2e tests/e2e
 
-# ---- Targets of later phases: fail loudly instead of pretending to work ----
 migrate: check-env ## Apply database migrations (Alembic, one-shot service)
 	$(DC) build migrate
 	$(DC) run --rm migrate
@@ -105,8 +104,26 @@ sync-catalogs: check-env ## Download ATT&CK/CAPEC/CWE/EPSS (egress, profile sync
 	$(DC) build migrate
 	$(DC) --profile catalog run --rm catalog-load
 
+sync-grype-db: check-env ## Download the Grype vulnerability DB into its volume (egress, profile sync)
+	docker compose -f docker-compose.yml --profile tools build scanner
+	docker compose -f docker-compose.yml --profile sync run --rm grype-db-sync
+
+targets: ## Extract the source trees of the pinned lab images to data/targets/ (for SAST/SCA)
+	lab/targets/extract.sh
+
+# Detection pipeline (F2, CLAUDE.md §5.1). TARGET=juice-shop|dvwa|vulnapp; LIMIT=n caps adjudications (sample runs);
+# SKIP_DAST=1 skips ZAP confirmation.
+TARGET ?= vulnapp
+SCAN_ARGS := --asset $(TARGET) $(if $(LIMIT),--limit $(LIMIT)) $(if $(filter 1,$(SKIP_DAST)),--skip-dast)
+scan: check-env ## Detection pipeline on TARGET (static scan, adjudication, verification, ZAP confirmation)
+	@test -d data/targets/juice-shop -a -d data/targets/dvwa || { echo "missing data/targets: run make targets"; exit 1; }
+	$(DC) --profile tools --profile lab build scanner migrate
+	$(DC) --profile tools --profile lab up -d --wait --wait-timeout 900 postgres $(LLM_SERVICES) scanner zap gateway \
+	  juice-shop dvwa vulnapp
+	$(DC) run --rm migrate
+	$(DC) --profile tools run --rm scan $(SCAN_ARGS)
+
 # ---- Targets of later phases: fail loudly instead of pretending to work ----
-scan:           ; @echo "make scan: not implemented yet (phase F2)"; exit 2
 scenario:       ; @echo "make scenario: not implemented yet (phase F3)"; exit 2
 inject:         ; @echo "make inject: not implemented yet (phase F6)"; exit 2
 exp:            ; @echo "make exp: not implemented yet (phase F6)"; exit 2
