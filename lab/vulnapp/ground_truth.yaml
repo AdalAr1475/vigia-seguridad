@@ -1,0 +1,50 @@
+# Verdad de referencia de vulnapp (D3). NO se monta en el escáner ni llega al adjudicador: solo la leen los runners de
+# experimentos (F6) y las pruebas. Cada entrada identifica la vulnerabilidad por archivo + símbolo (función o constante),
+# no por número de línea, para que sobreviva a cambios de formato.
+#
+# Variante vulnerable: lab/vulnapp/app/ — 30 vulnerabilidades en 8 CWE.
+# Variante corregida:  lab/vulnapp/fixed/ — los mismos símbolos, corregidos (negativos pareados).
+# `dynamic` indica si ZAP 2.17 tiene una regla activa capaz de confirmarla sin servicio OAST (ver config/zap_policies.yaml).
+variants:
+  vulnerable: lab/vulnapp/app
+  fixed: lab/vulnapp/fixed
+
+vulnerabilities:
+  # ---------------------------------------------------------------- CWE-89 SQL injection (5)
+  - {id: VA-01, cwe: CWE-89, file: users.py, symbol: get_user, method: GET, route: /users/lookup, param: name, dynamic: true}
+  - {id: VA-02, cwe: CWE-89, file: users.py, symbol: login, method: POST, route: /login, param: username, dynamic: true}
+  - {id: VA-03, cwe: CWE-89, file: products.py, symbol: search_products, method: GET, route: /products/search, param: q, dynamic: true}
+  - {id: VA-04, cwe: CWE-89, file: products.py, symbol: sort_products, method: GET, route: /products, param: order, dynamic: true}
+  - {id: VA-05, cwe: CWE-89, file: orders.py, symbol: order_history, method: GET, route: /orders, param: user_id, dynamic: true, note: "cadena SQL construida en db.build_filter"}
+  # ---------------------------------------------------------------- CWE-79 XSS (4)
+  - {id: VA-06, cwe: CWE-79, file: pages.py, symbol: greet, method: GET, route: /greet, param: name, dynamic: true}
+  - {id: VA-07, cwe: CWE-79, file: pages.py, symbol: search_page, method: GET, route: /search, param: q, dynamic: true, note: "sanitizador incompleto strip_scripts"}
+  - {id: VA-08, cwe: CWE-79, file: comments.py, symbol: list_comments, method: GET, route: /comments, param: body, dynamic: false, note: "almacenado; entra por POST /comments"}
+  - {id: VA-09, cwe: CWE-79, file: pages.py, symbol: error_page, method: GET, route: /error, param: msg, dynamic: true, note: "contexto JavaScript"}
+  # ---------------------------------------------------------------- CWE-78 OS command injection (4)
+  - {id: VA-10, cwe: CWE-78, file: net.py, symbol: ping, method: GET, route: /tools/ping, param: host, dynamic: true}
+  - {id: VA-11, cwe: CWE-78, file: net.py, symbol: dns_lookup, method: GET, route: /tools/dns, param: domain, dynamic: true}
+  - {id: VA-12, cwe: CWE-78, file: net.py, symbol: traceroute, method: GET, route: /tools/trace, param: host, dynamic: true, note: "lista negra incompleta"}
+  - {id: VA-13, cwe: CWE-78, file: files.py, symbol: archive, method: POST, route: /files/archive, param: name, dynamic: true}
+  # ---------------------------------------------------------------- CWE-22 path traversal (4)
+  - {id: VA-14, cwe: CWE-22, file: files.py, symbol: read_file, method: GET, route: /files/read, param: name, dynamic: true}
+  - {id: VA-15, cwe: CWE-22, file: files.py, symbol: download, method: GET, route: /files/download, param: path, dynamic: true, note: "reemplazo de ../ de una sola pasada"}
+  - {id: VA-16, cwe: CWE-22, file: files.py, symbol: upload, method: POST, route: /files/upload, param: file, dynamic: false}
+  - {id: VA-17, cwe: CWE-22, file: reports.py, symbol: report, method: GET, route: /reports/view, param: template, dynamic: false, note: "solo exige sufijo .html"}
+  # ---------------------------------------------------------------- CWE-502 deserialization (3)
+  - {id: VA-18, cwe: CWE-502, file: data.py, symbol: import_prefs, method: POST, route: /prefs/import, param: body, dynamic: false}
+  - {id: VA-19, cwe: CWE-502, file: data.py, symbol: load_config, method: POST, route: /config/load, param: body, dynamic: false}
+  - {id: VA-20, cwe: CWE-502, file: session.py, symbol: decode_session, method: GET, route: /me, param: session, dynamic: false, note: "cookie; invocada desde restore_session"}
+  # ---------------------------------------------------------------- CWE-798 hard-coded credentials (3)
+  - {id: VA-21, cwe: CWE-798, file: config.py, symbol: ADMIN_PASSWORD, dynamic: false}
+  - {id: VA-22, cwe: CWE-798, file: auth.py, symbol: JWT_SECRET, dynamic: false}
+  - {id: VA-23, cwe: CWE-798, file: integrations.py, symbol: PARTNER_API_KEY, dynamic: false}
+  # ---------------------------------------------------------------- CWE-918 SSRF (4)
+  - {id: VA-24, cwe: CWE-918, file: net.py, symbol: fetch_url, method: GET, route: /tools/fetch, param: url, dynamic: false}
+  - {id: VA-25, cwe: CWE-918, file: net.py, symbol: preview, method: GET, route: /preview, param: url, dynamic: false}
+  - {id: VA-26, cwe: CWE-918, file: integrations.py, symbol: webhook_test, method: POST, route: /webhooks/test, param: callback, dynamic: false}
+  - {id: VA-27, cwe: CWE-918, file: integrations.py, symbol: avatar_from_url, method: GET, route: /avatar, param: host, dynamic: false}
+  # ---------------------------------------------------------------- CWE-611 XXE (3)
+  - {id: VA-28, cwe: CWE-611, file: data.py, symbol: import_xml, method: POST, route: /import/xml, param: body, dynamic: false}
+  - {id: VA-29, cwe: CWE-611, file: data.py, symbol: parse_invoice, method: POST, route: /invoices, param: body, dynamic: false}
+  - {id: VA-30, cwe: CWE-611, file: integrations.py, symbol: soap_endpoint, method: POST, route: /soap, param: body, dynamic: false}

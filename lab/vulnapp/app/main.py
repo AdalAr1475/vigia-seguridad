@@ -1,7 +1,7 @@
 """vulnapp — intentionally vulnerable lab service (isolated network lab_target only).
 
-F1: skeleton with health check and JSON request logging. F2 adds the 30 seeded vulnerabilities in 8 CWE
-(and their fixed counterparts, tag `fixed`).
+Small internal "store" API used as the D3 target. Its ground truth lives outside the code
+(lab/vulnapp/ground_truth.yaml) so that neither the scanners nor the adjudicator can read it.
 """
 
 from __future__ import annotations
@@ -10,13 +10,29 @@ import json
 import logging
 import sys
 import time
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
+
+from app import comments, data, db, files, integrations, net, orders, pages, products, reports, session, users
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout, format="%(message)s")
 log = logging.getLogger("vulnapp")
 
-app = FastAPI(title="vulnapp", docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    db.init_db()
+    files.init_storage()
+    yield
+
+
+app = FastAPI(title="vulnapp", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+
+for module in (users, products, orders, pages, comments, files, reports, net, integrations, data, session):
+    app.include_router(module.router)
 
 
 @app.middleware("http")
