@@ -1,0 +1,31 @@
+# Familias de CWE para la coherencia regla ↔ veredicto (CLAUDE.md §5.1 paso 4).
+# La CWE que afirme el adjudicador debe pertenecer a la familia de la CWE de la regla que originó el candidato; el
+# esquema que ve el LLM solo admite esas CWE (enum, D-011). Una CWE de regla que no esté en ninguna familia forma una
+# familia de un solo elemento. Cada familia agrupa variantes de la misma debilidad, no debilidades distintas.
+families:
+  sql_injection: [CWE-89, CWE-564]
+  xss: [CWE-79, CWE-80, CWE-83, CWE-87, CWE-116]
+  os_command_injection: [CWE-78, CWE-77, CWE-88]
+  code_injection: [CWE-94, CWE-95, CWE-1336]
+  path_traversal: [CWE-22, CWE-23, CWE-36, CWE-73, CWE-99]
+  deserialization: [CWE-502]
+  hardcoded_credentials: [CWE-798, CWE-259, CWE-321, CWE-547]
+  ssrf: [CWE-918]
+  xxe: [CWE-611, CWE-776, CWE-827]
+  open_redirect: [CWE-601]
+  unrestricted_upload: [CWE-434]
+  nosql_injection: [CWE-943]
+  prototype_pollution: [CWE-1321, CWE-915]
+  regex_dos: [CWE-1333, CWE-400, CWE-730]
+  weak_crypto: [CWE-327, CWE-328, CWE-916, CWE-326]
+  insecure_randomness: [CWE-330, CWE-338]
+  sensitive_logging: [CWE-532, CWE-312, CWE-359, CWE-200]
+  csrf: [CWE-352]
+  missing_authorization: [CWE-862, CWE-863, CWE-285, CWE-639]
+  insecure_cookie: [CWE-614, CWE-1004, CWE-315]
+  ldap_injection: [CWE-90]
+  xpath_injection: [CWE-643]
+  log_injection: [CWE-117]
+  header_injection: [CWE-113, CWE-93]
+  cors: [CWE-942, CWE-346]
+  jwt: [CWE-347, CWE-345]

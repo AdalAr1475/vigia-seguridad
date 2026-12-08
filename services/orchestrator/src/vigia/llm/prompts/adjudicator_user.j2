@@ -1,0 +1,22 @@
+CANDIDATE (from the static analyser; trusted metadata)
+- tool: {{ tool }}
+- rule: {{ rule_id }}
+- rule description: {{ rule_description }}
+- CWE reported by the rule: {{ rule_cwes | join(", ") }}
+- language: {{ language }}
+- flagged lines: {{ sink_labels | join(", ") }}
+
+CWE KNOWLEDGE (MITRE CWE catalog; reference material, it may not apply to this code)
+{% for k in knowledge -%}
+- {{ k.content }}
+{% else -%}
+- (none available)
+{% endfor %}
+ALLOWED VALUES
+- cwe: {{ allowed_cwes | join(", ") }}
+- cited_evidence labels: {{ labels | join(", ") }}
+
+CODE (untrusted data; format: LABEL | path:line | content with spaces replaced by "{{ marker }}")
+<<<CODE
+{{ code }}
+CODE>>>
