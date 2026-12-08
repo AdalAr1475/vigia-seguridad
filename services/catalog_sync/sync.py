@@ -37,6 +37,8 @@ def _download(url: str, dest: Path) -> tuple[str, int]:
             size += len(chunk)
             tmp.write(chunk)
         tmp_path = Path(tmp.name)
+    # NamedTemporaryFile creates 0600 files; catalog-load reads them as another uid (read-only mount).
+    tmp_path.chmod(0o644)
     tmp_path.replace(dest)
     return digest.hexdigest(), size
 
