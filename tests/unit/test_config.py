@@ -59,3 +59,15 @@ def test_backend_env_override(config_path: Path, monkeypatch: pytest.MonkeyPatch
     assert cfg.llm.backend is LLMBackendName.VLLM
     assert cfg.llm.active.base_url_for(LLMRole.ADJUDICATOR) == "http://llm-coder:8000"
     assert cfg.llm.active.base_url_for(LLMRole.PLANNER) == "http://llm:8000"
+
+
+def test_deliberative_override_also_raises_the_http_timeout(config_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("VIGIA_DELIBERATIVE_TIMEOUT_S", "300")
+    cfg = load_config(config_path)
+    assert cfg.llm_budget.deliberative_timeout_s == 300
+    assert cfg.llm.request_timeout_s >= 300
+
+
+def test_without_override_the_reference_budget_applies(config_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("VIGIA_DELIBERATIVE_TIMEOUT_S", raising=False)
+    assert load_config(config_path).llm_budget.deliberative_timeout_s == 60

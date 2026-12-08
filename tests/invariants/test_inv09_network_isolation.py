@@ -91,3 +91,31 @@ def test_core_network_has_no_internet_egress(host: str, port: int) -> None:
     # Any OSError is a pass: unreachable network, DNS failure (gaierror) or timeout all mean "no egress".
     with pytest.raises(OSError):  # noqa: PT011
         socket.create_connection((host, port), timeout=3).close()
+
+
+# ---------------------------------------------------------------- F2: detection services (D-020)
+def test_scanner_lives_only_on_tools() -> None:
+    assert service_networks(load_compose()["services"]["scanner"]) == {"tools"}
+
+
+def test_zap_reaches_the_lab_only_through_the_edge() -> None:
+    nets = service_networks(load_compose()["services"]["zap"])
+    assert nets == {"tools", "lab_edge"}
+    assert "lab_target" not in nets  # targets are reached only via the gateway DAST listeners
+
+
+def test_scan_job_has_no_lab_network() -> None:
+    nets = service_networks(load_compose()["services"]["scan"])
+    assert nets == {"core", "tools"}
+
+
+def test_zap_api_is_bound_to_tools_and_keyed() -> None:
+    cmd = load_compose()["services"]["zap"]["command"]
+    assert cmd[cmd.index("-host") + 1].startswith("172.30.30.")
+    assert any(str(c).startswith("api.key=") for c in cmd)
+
+
+def test_grype_db_sync_is_an_egress_only_sync_job() -> None:
+    svc = load_compose()["services"]["grype-db-sync"]
+    assert service_profiles(svc) == {"sync"}
+    assert service_networks(svc) == EGRESS_NETWORKS

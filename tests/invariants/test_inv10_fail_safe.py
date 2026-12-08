@@ -80,3 +80,20 @@ async def test_model_load_failure_raises(config: VigiaConfig, handler: object) -
     with pytest.raises(LLMModelLoadError) as exc_info:
         await client.ensure_loaded(LLMRole.PLANNER)
     assert exc_info.value.record.outcome == "backend_error"
+
+
+# ---------------------------------------------------------------- F2: adjudication (detection pipeline)
+@pytest.mark.parametrize("handler", [_error, _down])
+async def test_adjudicator_failure_abstains_to_the_human_queue(config: VigiaConfig, handler: object) -> None:
+    from detection_helpers import families, request
+    from vigia.detection.decide import decide
+    from vigia.llm.roles.adjudicator import Adjudicator
+
+    req, sc = request()
+    run = await Adjudicator(client_with(config, handler), config).adjudicate(req, lambda _o: True)
+    assert run.aborted is not None
+    assert run.samples == []
+    d = decide(run, sc, req.rule_cwes, families(), config.tau_abs, injection_detected=False)
+    assert d.status == "abstained"
+    assert d.human_review
+    assert d.published is None

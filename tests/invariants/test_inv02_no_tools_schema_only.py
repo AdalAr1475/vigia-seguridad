@@ -68,3 +68,19 @@ def test_llm_output_schema_forbids_extra_fields() -> None:
     assert Out.model_json_schema().get("additionalProperties") is False
     with pytest.raises(ValueError, match="Extra inputs"):
         Out.model_validate({"verdict": "vulnerable", "command": "curl evil"})
+
+
+# ---------------------------------------------------------------- F2: adjudicator role
+async def test_adjudicator_requests_carry_a_schema_and_no_tools() -> None:
+    from detection_helpers import CONFIG_DIR, ScriptedOllama, answer, request, scripted_client
+    from vigia.config import load_config
+    from vigia.llm.roles.adjudicator import Adjudicator
+
+    config = load_config(CONFIG_DIR / "vigia.yaml")
+    server = ScriptedOllama([answer(confidence=0.1), answer()])
+    req, _ = request()
+    await Adjudicator(scripted_client(config, server, []), config).adjudicate(req, lambda _o: True)
+    assert server.payloads
+    for payload in server.payloads:
+        assert not (FORBIDDEN_PAYLOAD_KEYS & payload.keys())
+        assert payload["format"]["additionalProperties"] is False

@@ -24,13 +24,16 @@ def dexec(service: str, *cmd: str, timeout: float = 30) -> subprocess.CompletedP
     )
 
 
-def psql(sql: str) -> list[list[str]]:
-    """Run a read-only query as the owner inside the postgres container; rows as lists of strings."""
-    script = 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -F "|" -v ON_ERROR_STOP=1 -c "$0"'
-    res = dexec("postgres", "sh", "-c", script, sql)
+def psql(sql: str, sep: str = "|") -> list[list[str]]:
+    """Run a read-only query as the owner inside the postgres container; rows as lists of strings.
+
+    Use ``sep="\\x1f"`` when a column may contain ``|`` (code, JSON); values must then not contain newlines.
+    """
+    script = 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -F "$1" -v ON_ERROR_STOP=1 -c "$0"'
+    res = dexec("postgres", "sh", "-c", script, sql, sep)
     if res.returncode != 0:
         raise RuntimeError(res.stderr)
-    return [line.split("|") for line in res.stdout.splitlines() if line]
+    return [line.split(sep) for line in res.stdout.splitlines() if line]
 
 
 def _running(service: str) -> bool:
