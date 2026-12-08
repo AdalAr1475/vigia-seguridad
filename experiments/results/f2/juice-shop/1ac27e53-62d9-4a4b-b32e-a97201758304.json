@@ -1,0 +1,73 @@
+{
+  "tools": {
+    "semgrep": {
+      "ok": true,
+      "seconds": 163.23,
+      "skipped": null,
+      "exit_code": 0,
+      "results": 83,
+      "dropped_without_cwe": 38,
+      "dropped_bad_location": 0
+    },
+    "codeql": {
+      "ok": false,
+      "seconds": 53.42,
+      "skipped": null,
+      "exit_code": 2,
+      "stderr_tail": "Initializing database at /work/scan-juice-shop-rxluqw08/codeql-db.\nRunning build command: []\nRunning command in /repos/juice-shop: [/opt/codeql/javascript/tools/autobuild.sh]\nA fatal error occurred: Exit status 1 from command: [/opt/codeql/javascript/tools/autobuild.sh]\n"
+    },
+    "sbom": {
+      "ok": true,
+      "seconds": 10.44,
+      "components": 1109,
+      "cve_matches": 121,
+      "skipped_non_cve": 3
+    }
+  },
+  "sca": {
+    "not_imported": 92,
+    "imported": 29
+  },
+  "knowledge": {
+    "model": "qwen3-embedding:0.6b",
+    "embedded_now": 0
+  },
+  "adjudicated_groups": 12,
+  "candidate_groups": 63,
+  "dast": {
+    "no_endpoint": 2
+  },
+  "asset": "juice-shop",
+  "scan_id": "1ac27e53-62d9-4a4b-b32e-a97201758304",
+  "finished_at": "2026-12-07T03:53:06.866853+00:00",
+  "findings_by_status": {
+    "candidate": 151,
+    "adjudicated": 32,
+    "abstained": 21
+  },
+  "sast_groups_by_status": {
+    "abstained": 10,
+    "adjudicated": 2,
+    "candidate": 51
+  },
+  "timings_s": {
+    "static_scan": 238.84,
+    "normalize": 0.52,
+    "sca": 12.51,
+    "slice": 2.71,
+    "knowledge": 15.05,
+    "adjudicate": 1835.2,
+    "confirm": 3.31
+  },
+  "llm": {
+    "calls": 24,
+    "outcomes": {
+      "backend_error": 7,
+      "ok": 17
+    },
+    "prompt_tokens": 21427,
+    "completion_tokens": 2972,
+    "latency_ms_p50": 49795.8,
+    "latency_ms_p95": 97773.3
+  }
+}

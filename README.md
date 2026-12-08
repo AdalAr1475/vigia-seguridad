@@ -26,6 +26,18 @@ make e2e            # ataque de prueba en el laboratorio → alertas tipadas en 
 
 `make up-core` levanta solo PostgreSQL, NATS y el servidor LLM.
 
+### Detección de vulnerabilidades (F2)
+
+```bash
+make sync-grype-db            # base de vulnerabilidades de Grype (egress, perfil sync)
+make targets                  # extrae el código de las imágenes fijadas a data/targets/
+make scan TARGET=vulnapp      # Semgrep + CodeQL + Syft/Grype → adjudicación → verificación → confirmación con ZAP
+make scan TARGET=juice-shop LIMIT=10   # muestra reducida (máx. 10 adjudicaciones); SKIP_DAST=1 omite ZAP
+```
+
+Cada corrida queda en la tabla `scans` y en `experiments/results/f2/<activo>/<scan_id>.json`. En CPU, una adjudicación tarda
+30–100 s; ver `docs/DECISIONS.md` D-017 (`VIGIA_DELIBERATIVE_TIMEOUT_S`).
+
 Con una GPU de 16–24 GB se puede usar `PROFILE=gpu` (vLLM); ver `docs/DECISIONS.md` D-001.
 
 ## Seguridad del laboratorio

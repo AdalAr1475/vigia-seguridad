@@ -9,7 +9,7 @@ Hardware de este equipo y decisiones: ver `docs/DECISIONS.md`.
 |---|---|---|
 | F0 Base | ✅ | `phase-0` |
 | F1 Laboratorio y GCS | ✅ | `phase-1` |
-| F2 Detección | ⏳ | — |
+| F2 Detección | ✅ | `phase-2` |
 | F3 Respuesta | ⏳ | — |
 | F4 Gobierno y defensas | ⏳ | — |
 | F5 Acoplamiento | ⏳ | — |
@@ -75,3 +75,53 @@ bloquean al dueño), INV-9 (topología del laboratorio estática + sondeos diná
 
 **Hallazgos que cambian el diseño:** D-015 (los mapeos oficiales CAPEC/ATT&CK no cubren las CWE web → suplemento curado y marcado),
 D-016 (falsos positivos de sensores eliminados en su causa, no con excepciones).
+
+## F2 Detección — ✅ cerrada el 2026-12-08
+
+**Criterio de hecho:** `make scan` publica hallazgos con afirmaciones verificadas, abstenciones y al menos una confirmación dinámica.
+**Verificación:** `make scan` (equivalente con `docker compose`, D-017) sobre los tres objetivos; `tests/e2e/test_f2_scan.py` → 5/5 sobre el último escaneo completado de cada activo (afirmaciones verificadas ≥ 1, abstenciones ≥ 1, confirmaciones ≥ 1 con evidencia de ZAP y r = 1; cada afirmación publicada se recomprueba contra la evidencia guardada; las rechazadas llevan motivo). Unit + invariantes + integración → 235/235 dentro de `core` (incluidas llamadas reales al adjudicador y al modelo de embeddings). ruff y `mypy --strict` limpios.
+
+Equipo de esta fase: i7-1355U, 24 GB, **sin GPU** (D-017). Latencias no comparables con H5.
+
+| Pieza | Estado | Notas |
+|---|---|---|
+| `vulnapp` con 30 vulnerabilidades en 8 CWE + variante `fixed` | ✅ | verdad de base fuera del árbol escaneado (D-018); 19 ataques verificados en vivo contra `app` y bloqueados en `fixed` |
+| Código de los objetivos (`make targets`) | ✅ | extraído de las imágenes fijadas (D-019): Juice Shop 916 archivos, DVWA 585 |
+| `scanner` (Semgrep CE 1.188.0, CodeQL 2.27.6, Syft 1.57.2, Grype 0.122.1) | ✅ | sin red en el escaneo; reglas fijadas por commit; BD de Grype vía `make sync-grype-db` (D-026) |
+| Normalización SARIF → `findings`, corte de código → `evidence` + `finding_evidence` | ✅ | `codeFlow` de CodeQL; si no, función contenedora (tree-sitter: Python, JS, TS, PHP) + llamadores; ventana para código a nivel de módulo |
+| RAG de conocimiento CWE (pgvector) | ✅ | 956 debilidades de CWE 5.0 con `qwen3-embedding:0.6b` (dim 1024) (D-022) |
+| Adjudicador en cuarentena (`qwen2.5-coder:7b`) | ✅ | spotlighting, `enum` para líneas y CWE admisibles, k=1 → k=5 a T=0,7; confianza sin calibrar hasta F6 (D-023) |
+| Verificador determinista + acuerdo Ec. (4) + tabla de estados | ✅ | afirmación no sustentada → rechazada y registrada, hallazgo en abstención (D-021) |
+| Confirmación dinámica con ZAP 2.17.1 | ✅ | listeners DAST del gateway en `DetectionOnly`, API solo en `tools` (D-020); `confirmed` exige afirmación de ZAP verificada |
+| SCA (Syft + Grype) | ⚠️ degradado | aplicabilidad a nivel de paquete importado, no de función vulnerable (D-025) |
+| Detector de inyección | ⚠️ pendiente F4 | interfaz y efectos de INV-11 implementados; `NoDetector` informa "no disponible" (D-024) |
+| Embeddings en perfil `gpu` (vLLM) | 🔬 | implementado, servidor sin desplegar (D-022) |
+| Confirmación dinámica en DVWA | ⚠️ | requiere sesión: sin endpoints en el inventario |
+
+**Resultados de los escaneos (último escaneo completado de cada activo; `experiments/results/f2/<activo>/<scan_id>.json`):**
+
+| Activo | Escaneo | Grupos adjudicados (de candidatos) | Estados de los grupos | Afirmaciones verificadas / rechazadas | Llamadas LLM (p50) | Adjudicación |
+|---|---|---|---|---|---|---|
+| vulnapp | `9463f8c8` | 25 de 25 | 7 confirmados por ZAP, 5 alcanzables, 13 adjudicados | 91 / 3 (19 de ZAP) | 29, todas `ok` (61 s) | 27,6 min |
+| juice-shop | `2d11a780` | 12 de 63 (`--limit 12`) | 5 adjudicados, 7 en abstención | 70 / 34 (29 de SCA) | 40, todas `ok` (44 s) | 42,5 min |
+| dvwa | `9847977b` | 12 de 86 (`--limit 12`) | 12 adjudicados | 21 / 0 | 12, todas `ok` (105 s) | 24,4 min |
+
+Confirmaciones de ZAP en `vulnapp`: inyección de comandos en `/tools/ping` y `/tools/dns`, XSS reflejado en `/greet`, `/search` (evade
+`strip_scripts` con `<scrIpt>`) y `/error`, path traversal en `/files/read`. SCA de Juice Shop: 121 coincidencias CVE de Grype, 29 con
+import directo (adjudicadas con la línea del import como evidencia) y 92 sin él (quedan `candidate`). Las abstenciones de Juice Shop
+son del modelo (verificador rechazó la mayoría de las muestras, o acuerdo 0,40 < τ_abs), no de la infraestructura.
+
+**Invariantes con tests nuevos en F2:** INV-1 (`Untrusted[T]`: todo camino de serialización lanza; solo extractor y adjudicador
+desenvuelven), INV-2 (el adjudicador manda esquema y nunca herramientas), INV-5 (afirmación sin evidencia o con entidades inventadas
+nunca se publica; el e2e lo recomprueba sobre la BD), INV-9 (escáner, ZAP, `scan` y `grype-db-sync` en sus redes), INV-10 (fallo del
+LLM o presupuesto agotado → abstención con revisión humana), INV-11 (la detección no suprime el análisis, crea evidencia
+`injection_attempt` y fuerza revisión de un `not_vulnerable`).
+
+**Hallazgos que cambian el diseño o el análisis:**
+- Ni Semgrep ni CodeQL detectan las 5 SQLi de `vulnapp` (sumidero oculto tras un helper): falso negativo de SAST que se conserva para RQ1 (D-018).
+- En ningún escaneo el adjudicador produjo un `not_vulnerable`: dijo "vulnerable" incluso en credenciales de archivos de test
+  (`*.spec.ts`) y en código de ejercicios (`data/static/codefixes/`). La capacidad de filtrar falsos positivos es justo lo que mide RQ1;
+  queda anotado como observación, no como resultado.
+- Con el presupuesto ampliado (D-017), el timeout HTTP también debe ampliarse; con 120 s las llamadas largas fallaban y, por INV-10,
+  acababan en abstención. Corregido y cubierto por test.
+- Un parámetro de una letra (`q`) hacía inverificable la afirmación de ZAP; `confirmed` ahora exige una afirmación de ZAP verificada (D-021).

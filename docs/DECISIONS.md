@@ -150,6 +150,127 @@ Resultado: 622 aristas (597 `capec`, 25 `curated`).
   DAC_OVERRIDE` solo se usan al arrancar para soltar privilegios (libcap-ng). Las reglas se montan fuera de `/etc/suricata` porque el
   entrypoint de la imagen hace `chown -R` ahí.
 
+## D-017 Segundo equipo de desarrollo (F2): Git Bash, solo CPU, presupuesto deliberativo ampliado — 2026-12-06
+**Contexto (medido).** F2 se desarrolló en otro equipo: Windows 11 Pro, Intel i7-1355U (10 núcleos / 12 hilos), 24 GB de RAM
+(≈ 11,5 GB para Docker Desktop 29.4.3), **sin GPU NVIDIA**. No hay `make` ni `uv` en el anfitrión.
+**Decisión.**
+- Flujo de trabajo: Git Bash + Docker Desktop (sin instalar nada con privilegios). `make lint` equivale a ruff/mypy dentro de la imagen
+  `ghcr.io/astral-sh/uv` fijada; `make test` se ejecuta tal cual con `docker compose --profile test run --rm testrunner`. Los
+  objetivos del Makefile no cambian: siguen siendo la interfaz oficial (D-002 sigue vigente para el equipo de referencia).
+- `VIGIA_DELIBERATIVE_TIMEOUT_S` (en `.env`) sobreescribe `llm_budget.deliberative_timeout_s` solo cuando se define. En este equipo vale
+  300 s. Mediciones con `qwen2.5-coder:7b` Q4 en CPU y un prompt de adjudicación de ≈ 1 000 tokens: primera llamada 97 s (evaluación del
+  prompt ≈ 16 tok/s, generación ≈ 4 tok/s), con prefijo en caché 33 s, carga del modelo 14 s; en el test de integración, 66 s
+  (729 tokens de prompt). Con 60 s, toda adjudicación expiraría y por INV-10 todo hallazgo acabaría `abstained`.
+- CodeQL con `--ram 4096` se queda sin memoria en la suite `python-security-extended`; se usa `CODEQL_RAM_MB=6144` y la tubería
+  descarga los modelos de Ollama (`keep_alive: 0`) antes del escaneo estático.
+**Consecuencias.** Las latencias de este equipo no son comparables con H5 (igual que D-001). El valor por defecto de
+`config/vigia.yaml` (60 s) no cambia; la ampliación queda registrada en `scans.tool_versions.deliberative_timeout_s` de cada escaneo.
+
+## D-018 `vulnapp`: variante corregida como directorio y verdad de base fuera del árbol escaneado — 2026-12-06
+**Contexto.** `CLAUDE.md` §2.1 pide "versión corregida (rama/tag `fixed`)".
+**Decisión.** La variante vulnerable vive en `lab/vulnapp/app/` y la corregida en `lab/vulnapp/fixed/`, con los mismos símbolos y rutas;
+la imagen elige una con `ARG VARIANT=app|fixed`. Una rama obligaría a cambiar de rama para construir las dos variantes en la misma
+corrida de RQ1 (exactitud por pares). La verdad de base (`lab/vulnapp/ground_truth.yaml`: 30 vulnerabilidades, 8 CWE, símbolo, ruta,
+parámetro y si es confirmable dinámicamente) queda **fuera** de `app/`, que es lo único que se monta en el escáner y lo único que ve el
+adjudicador. Un test verifica que ningún archivo del árbol escaneado menciona la verdad de base.
+**Observado.** Ni Semgrep ni CodeQL detectan las 5 SQLi de `vulnapp` (el sumidero queda oculto tras el helper `db.query`). Es un falso
+negativo realista de SAST y se conserva para RQ1; no se "facilita" el código para que las herramientas lo vean.
+
+## D-019 Código fuente de los objetivos extraído de las imágenes fijadas — 2026-12-06
+**Decisión.** `make targets` (`lab/targets/extract.sh`) extrae el código de las mismas imágenes por digest que corren en el
+laboratorio a `data/targets/<activo>` (no versionado): Juice Shop sin `node_modules`, `build`, `frontend/dist` ni `bom.json` (916
+archivos; el SBOM sale de `package-lock.json`), DVWA desde `/var/www/html` (585 archivos). Así el código escaneado es exactamente el
+desplegado.
+
+## D-020 DAST: listeners dedicados del gateway en `DetectionOnly`, ZAP con API solo en `tools` — 2026-12-06
+**Contexto.** ZAP debe confirmar hallazgos sobre los objetivos, pero el gateway es el único camino hacia ellos (D-012), y con
+ModSecurity en modo bloqueo el WAF impediría la confirmación (se mediría el WAF, no la vulnerabilidad).
+**Decisión.**
+- El gateway publica un listener DAST por objetivo (9081 juice-shop, 9082 dvwa, 9083 vulnapp) con `allow 172.30.10.50; deny all;` y
+  `SecRuleEngine DetectionOnly`: solo ZAP (IP fija en `lab_edge`) llega, el WAF registra pero no bloquea, y las alertas del sensor
+  siguen generándose (las del escaneo se distinguen por el puerto).
+- `zap` está en `tools` (172.30.30.20, donde escucha su API con `api.key` y `api.addrs` limitado a `tools`) y en `lab_edge`
+  (172.30.10.50). No está en `lab_target` ni en `core`. El job `scan` está en `core` + `tools`, sin red de laboratorio.
+- ZAP solo escanea endpoints del inventario (`inventory.yaml → endpoints`, con método, codificación y parámetros) con una política
+  por familia de CWE (`config/zap_policies.yaml`: solo los escáneres activos de esa familia). DVWA no tiene endpoints: requiere sesión
+  y queda sin confirmación dinámica.
+**Consecuencias.** INV-9 añade tests: escáner solo en `tools`, ZAP solo en `tools` + `lab_edge`, `scan` sin red de laboratorio,
+API de ZAP ligada a `tools` y con clave, `grype-db-sync` solo en `egress`. Verificado: el listener 9083 responde 403 a otro host de `lab_edge`.
+
+## D-021 Correspondencia veredicto → estado del hallazgo — 2026-12-06
+**Contexto.** §5.1 da los estados pero no qué hacer con una afirmación que el verificador rechaza.
+**Decisión.** (Tabla en `vigia/detection/decide.py`.) Se agrupan las k muestras por significado `(veredicto, CWE)`; una muestra cuya
+afirmación no pasa el verificador cuenta como el grupo `rechazada`, que nunca gana un empate. Ganador `vulnerable` con c ≥ τ_abs →
+`adjudicated` (r = 0,5) → `reachable` (0,75) si el endpoint responde por el listener DAST → `confirmed` (1,0) si ZAP confirma la familia de
+CWE. Ganador `not_vulnerable` verificado → `discarded`, salvo con inyección detectada (INV-11) → `abstained`. `undetermined`,
+c < τ_abs, mayoría rechazada o fallo del LLM (INV-10) → `abstained` con `human_review = true`.
+Una afirmación rechazada **no** descarta el candidato: se guarda en `claims` con `verified = false` y su motivo, y el hallazgo va a la cola
+humana. Descartar por una mala explicación del LLM convertiría un error de fundamentación en un falso negativo silencioso.
+Los candidatos de Semgrep y CodeQL que apuntan al mismo archivo, línea y familia se adjudican una sola vez (grupo); cada uno conserva su
+fila en `findings` con el mismo estado y las mismas afirmaciones.
+`confirmed` exige además al menos una afirmación de ZAP **verificada** (INV-5): sus entidades son la ruta del inventario y el campo
+`"param": "<nombre>"` tal como aparece en el JSON canónico de la alerta (citar solo el nombre falla con parámetros de una letra, como `q`,
+que el verificador no acepta como entidad). Una alerta de ZAP que no se puede verificar deja el hallazgo en `reachable` con
+`verdict_json.dast.unverified_confirmation = true`. Lo detectó el e2e de F2 sobre el primer escaneo real de `vulnapp` (`/search?q=`).
+
+## D-022 Modelo de embeddings: `qwen3-embedding:0.6b` (dim 1024) — 2026-12-06
+**Decisión.** RAG de conocimiento CWE (§5.1.3) con `qwen3-embedding:0.6b` en Ollama (`/api/embed`) y `Qwen/Qwen3-Embedding-0.6B` en el
+perfil `gpu` (endpoint `/v1/embeddings`, servicio `llm-embed`). La dimensión (1024) se lee de `config/vigia.yaml` al crear la tabla
+(migración 0004) y se comprueba en cada llamada. Se indexan las 956 debilidades activas de CWE 5.0 (texto ≤ 1 200 caracteres:
+nombre, descripción y mitigaciones), guardando el texto junto al vector para que lo recuperado sea citable. Las filas llevan el
+modelo: vectores de modelos distintos nunca se comparan. El servidor de embeddings del perfil `gpu` está **sin desplegar ni verificar**.
+
+## D-023 Confianza autodeclarada sin calibrar hasta F6 — 2026-12-06
+**Contexto.** D-007 prevé autoevaluación *calibrada* en la partición de validación, que no existe hasta F6.
+**Decisión.** En F2 el disparo de k = 5 usa la confianza autodeclarada por el adjudicador (campo `confidence`) sin calibrar, junto con
+dos disparadores deterministas: salida inválida por esquema y afirmación rechazada por el verificador. La calibración (p. ej.,
+regresión isotónica sobre la validación de D1–D3) se añade en F6 sin cambiar la interfaz.
+
+## D-024 Detector de inyección pendiente hasta F4 (`NoDetector`) — 2026-12-06
+**Decisión.** La tubería de detección ya llama a `PromptInjectionDetector.scan` sobre cada corte y aplica INV-11: evidencia
+`injection_attempt` enlazada al hallazgo (rol `injection` en `finding_evidence`) y revisión humana de un `not_vulnerable`. En F2 el
+detector es `NoDetector`, que informa `available = false` (no "limpio"); cada hallazgo lo registra en `verdict_json.injection_check`.
+El servicio `promptguard` (D-003) llega en F4. La elevación de prioridad del incidente (INV-11) pertenece a la respuesta (F3/F4).
+
+## D-025 SCA con aplicabilidad a nivel de paquete — 2026-12-06
+**Contexto.** §5.1.6 pide verificar si la *función* vulnerable de la dependencia se invoca. Grype no trae datos a nivel de símbolo y
+sin egress no hay otra fuente.
+**Decisión.** Syft (CycloneDX) + Grype (solo identificadores CVE; los GHSA sin CVE se cuentan y se omiten). Un paquete es aplicable si el
+repositorio lo importa directamente (`import`/`require` para npm y Python); esa línea es la evidencia citada. Para otros ecosistemas
+la aplicabilidad se reporta como *no determinable*, nunca como "no aplica". El LLM no interviene en la decisión de aplicabilidad.
+**Consecuencias.** Pieza marcada como degradada en `PROGRESS.md`; la precisión SCA de RQ1 se reporta a nivel de paquete.
+
+## D-026 Reglas y base de vulnerabilidades sin red en tiempo de escaneo — 2026-12-06
+**Decisión.** Semgrep CE corre con `--metrics=off --oss-only` y reglas locales: `semgrep/semgrep-rules` en un commit fijado, copiadas
+en la imagen (solo YAML de python, javascript, typescript, php y generic). Las reglas tienen licencia *Semgrep Rules License v1.0*
+(uso interno permitido, no redistribución): se descargan al construir la imagen y no se versionan en este repo. La base de Grype se
+descarga solo con `make sync-grype-db` (job `grype-db-sync`, perfil `sync`, red `egress`) a un volumen que el escáner monta en solo
+lectura con `GRYPE_DB_AUTO_UPDATE=false`; su fecha y checksum quedan en `scans.tool_versions.grype_db`.
+
+## Tablas nuevas (F2, migración 0004)
+`embeddings` (§4, con `model` y `content`), `scans` (una fila por corrida con versiones y resumen), `finding_evidence` (el corte de cada
+hallazgo, en orden y con rol; el verificador comprueba contra él) y `findings.fingerprint` (identidad estable por activo y herramienta:
+volver a escanear actualiza en lugar de duplicar). Presupuesto nuevo: `detection.max_tokens_per_finding` (12 000), análogo a
+`max_tokens_per_alert` para la adjudicación con k = 5.
+
+## Versiones fijadas (F2)
+| Pieza | Versión | Digest / revisión |
+|---|---|---|
+| `zaproxy/zap-stable` | 2.17.1 | `sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c` |
+| Semgrep CE | 1.188.0 (pip) | reglas `semgrep/semgrep-rules@8eb1ac1eaf0926a8b0434a68552f74edcda40db4` |
+| CodeQL bundle (linux64) | 2.27.6 | `sha256:ebdb5704296af9751b378a03b24fe1f7ede5727455905bb64a9a82939beb1b4b` |
+| Syft | 1.57.2 | `sha256:ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b` |
+| Grype | 0.122.1 (esquema de BD v6.1.10) | `sha256:f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538` |
+| Modelo de embeddings | `qwen3-embedding:0.6b` (Ollama) | digest registrado en cada llamada |
+| Python (orquestador) | langgraph 1.2.25, jinja2 3.1.6, tree-sitter 0.27.0 (+ gramáticas python/javascript 0.25, typescript 0.23.2, php 0.25.2) | `uv.lock` |
+| `vulnapp` | fastapi 0.165.2, uvicorn 0.55.0, python-multipart 0.0.34, httpx 0.29.0, pyyaml 6.0.4, lxml 6.2.1 | `lab/vulnapp/requirements.txt` |
+
+Interfaces verificadas en F2: SARIF de Semgrep 1.188 (URIs absolutas, sin `codeFlows` salvo `--dataflow-traces`) y de CodeQL 2.27
+(URIs relativas, `codeFlows` en consultas de flujo, CWE en `properties.tags` como `external/cwe/cwe-NNN`); `grype sbom:<archivo> --by-cve -o json`
+(`matches[].vulnerability.{id,cvss[].metrics.baseScore,epss[],fix.versions}`); API de ZAP 2.17.1 (`core/action/sendRequest`,
+`ascan/action/{addScanPolicy,disableAllScanners,enableScanners,setScannerAttackStrength,setScannerAlertThreshold,scan}`,
+`ascan/view/status`, `core/view/alerts`); Ollama `POST /api/embed` (`input` lista → `embeddings`); `StateGraph` de LangGraph 1.2.
+
 ## Versiones fijadas (F1)
 | Pieza | Versión | Digest / revisión |
 |---|---|---|

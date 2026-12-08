@@ -1,0 +1,73 @@
+{
+  "tools": {
+    "semgrep": {
+      "ok": true,
+      "seconds": 25.74,
+      "skipped": null,
+      "exit_code": 0,
+      "results": 15,
+      "dropped_without_cwe": 0,
+      "dropped_bad_location": 0
+    },
+    "codeql": {
+      "ok": true,
+      "seconds": 536.75,
+      "skipped": null,
+      "exit_code": 0,
+      "results": 21,
+      "dropped_without_cwe": 0,
+      "dropped_bad_location": 0
+    },
+    "sbom": {
+      "ok": true,
+      "seconds": 4.46,
+      "components": 0,
+      "cve_matches": 0,
+      "skipped_non_cve": 0
+    }
+  },
+  "sca": {},
+  "knowledge": {
+    "model": "qwen3-embedding:0.6b",
+    "embedded_now": 0
+  },
+  "adjudicated_groups": 25,
+  "candidate_groups": 25,
+  "dast": {
+    "no_endpoint": 13,
+    "confirmed": 7,
+    "reachable": 5
+  },
+  "asset": "vulnapp",
+  "scan_id": "9463f8c8-d9da-423d-a3e6-1851a6738d43",
+  "finished_at": "2026-12-08T02:31:30.596898+00:00",
+  "findings_by_status": {
+    "adjudicated": 18,
+    "confirmed": 10,
+    "reachable": 8
+  },
+  "sast_groups_by_status": {
+    "adjudicated": 13,
+    "confirmed": 7,
+    "reachable": 5
+  },
+  "timings_s": {
+    "static_scan": 600.88,
+    "normalize": 0.13,
+    "sca": 0.0,
+    "slice": 0.75,
+    "knowledge": 7.91,
+    "adjudicate": 1654.18,
+    "confirm": 18.06
+  },
+  "llm": {
+    "calls": 29,
+    "outcomes": {
+      "ok": 29
+    },
+    "prompt_tokens": 33619,
+    "completion_tokens": 3506,
+    "latency_ms_p50": 61383.4,
+    "latency_ms_p95": 74318.9
+  }
+}

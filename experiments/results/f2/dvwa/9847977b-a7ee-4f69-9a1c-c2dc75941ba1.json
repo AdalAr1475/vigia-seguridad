@@ -1,0 +1,67 @@
+{
+  "tools": {
+    "semgrep": {
+      "ok": true,
+      "seconds": 135.11,
+      "skipped": null,
+      "exit_code": 0,
+      "results": 95,
+      "dropped_without_cwe": 0,
+      "dropped_bad_location": 0
+    },
+    "codeql": {
+      "ok": false,
+      "seconds": null,
+      "skipped": "CodeQL does not support php",
+      "exit_code": null,
+      "stderr_tail": ""
+    },
+    "sbom": {
+      "ok": true,
+      "seconds": 14.01,
+      "components": 0,
+      "cve_matches": 0,
+      "skipped_non_cve": 0
+    }
+  },
+  "sca": {},
+  "knowledge": {
+    "model": "qwen3-embedding:0.6b",
+    "embedded_now": 0
+  },
+  "adjudicated_groups": 12,
+  "candidate_groups": 86,
+  "dast": {
+    "no_endpoint": 12
+  },
+  "asset": "dvwa",
+  "scan_id": "9847977b-a7ee-4f69-9a1c-c2dc75941ba1",
+  "finished_at": "2026-12-08T01:02:16.541947+00:00",
+  "findings_by_status": {
+    "candidate": 83,
+    "adjudicated": 12
+  },
+  "sast_groups_by_status": {
+    "adjudicated": 12,
+    "candidate": 74
+  },
+  "timings_s": {
+    "static_scan": 162.32,
+    "normalize": 0.06,
+    "sca": 0.0,
+    "slice": 25.94,
+    "knowledge": 19.29,
+    "adjudicate": 1464.7,
+    "confirm": 4.85
+  },
+  "llm": {
+    "calls": 12,
+    "outcomes": {
+      "ok": 12
+    },
+    "prompt_tokens": 22347,
+    "completion_tokens": 1440,
+    "latency_ms_p50": 104603.3,
+    "latency_ms_p95": 196354.7
+  }
+}
