@@ -61,10 +61,14 @@ def tables(results, output):
             raise ValueError(f"result checksum mismatch: {name}")
         result = json.loads(data)
         for dataset, batch in result["datasets"].items():
-            cohorts[result["rq"], result["config"], result["seed"], dataset] = batch["records"]
+            for record in batch["records"]:
+                key = (result["rq"], result["config"], result["seed"], dataset, record.get("cohort", "default"))
+                cohorts.setdefault(key, []).append(record)
         for rq, dataset, metric in COLUMNS:
             if result["rq"] == rq:
                 rows = [r for d, b in result["datasets"].items() if dataset in (None, d) for r in b["records"]]
+                if metric == "MTTC_s":
+                    rows = [r for r in rows if "seconds" in r]
                 if rows:
                     groups[result["config"], rq, metric].append(rows)
     body = []

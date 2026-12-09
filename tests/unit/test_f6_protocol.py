@@ -6,7 +6,9 @@ import pytest
 
 from experiments.analysis.paired import comparisons
 from experiments.datasets.collect_ablations import dynamic_confirmation
+from experiments.datasets.collect_d4_replay import episodes
 from experiments.datasets.collect_retrieval import HistoricalIndex
+from experiments.datasets.collect_vote import Verdict, predict
 from experiments.run import run
 
 
@@ -52,3 +54,25 @@ def test_without_confirmation_preserves_group_counts():
         post = scan["observed"]
         assert sum(pre.values()) == sum(post.values())
         assert pre["adjudicated"] == sum(post.get(k, 0) for k in ("adjudicated", "confirmed", "reachable"))
+
+
+def test_sensor_replay_is_balanced_and_event_ids_do_not_disclose_labels():
+    schedule = list(episodes(0))
+    assert len(schedule) == len({case for case, *_ in schedule}) == 150
+    assert sum(not events for _, _, events, *_ in schedule) == 30
+    for ordinal, (case, _, _, _, _, stream) in enumerate(schedule):
+        assert stream[0][1]["request_id"] == f"0-{ordinal:03}"
+        assert case not in json.dumps(stream)
+
+
+def test_identical_labels_cannot_pair_different_sensor_inputs():
+    a = {"case": "a", "expected_playbooks": [], "selected_playbooks": [], "input_sha256": "a"}
+    with pytest.raises(ValueError, match="sensor inputs"):
+        comparisons({("rq2", "b4", 0, "D4"): [a], ("rq2", "b5", 0, "D4"): [dict(a, input_sha256="b")]})
+
+
+def test_vote_replay_keeps_rejected_samples_in_denominator():
+    claim = Verdict(vulnerable=True, line=1, identifier="foo", confidence=0.9)
+    samples = [(claim, False), (claim, True)]
+    assert predict(samples, 0.6, verify=True) is None
+    assert predict(samples, 0.6, verify=False) is True

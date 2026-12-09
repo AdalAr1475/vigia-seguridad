@@ -10,9 +10,10 @@ from pathlib import Path
 
 from experiments.datasets.collect_castle import Classification
 from experiments.datasets.collect_static import CACHE, cohort
+from experiments.datasets.inference import call_record, experiment_client
 from experiments.run import digest, encode, save
 from vigia.config import LLMRole, load_config
-from vigia.llm.client import ChatMessage, LLMClient, LLMError
+from vigia.llm.client import ChatMessage, LLMError
 from vigia.security.spotlight import datamark
 
 
@@ -54,21 +55,23 @@ class HistoricalIndex:
         return cutoff, [d for _, _, d in ranks[:3]]
 
 
-async def collect(seed, limit, model, out):
+async def collect(seed, limit, model, out, baseline="b3"):
     held, validation = cohort(seed, limit)
     index = HistoricalIndex(json.loads((CACHE / "retrieval.json").read_bytes()))
     cfg = load_config()
+    timeout = max(cfg.llm.request_timeout_s, cfg.llm_budget.deliberative_timeout_s)
+    cfg = cfg.model_copy(update={"llm": cfg.llm.model_copy(update={"request_timeout_s": timeout})})
     role = LLMRole.ADJUDICATOR
     cfg.llm.active.models[role] = model
     records = []
-    async with LLMClient(cfg) as client:
+    async with experiment_client(cfg) as client:
         await client.ensure_loaded(role)
         for dataset, units in held.items():
             for unit in units:
                 pair = digest(encode(sorted(r["id"] for r in unit)))
                 for case in unit:
-                    cutoff, matches = index.retrieve(case)
-                    if not matches:
+                    cutoff, matches = index.retrieve(case) if baseline == "b3" else (None, [])
+                    if baseline == "b3" and not matches:
                         raise ValueError(f"no dated retrieval hits for {dataset}/{case['id']}")
                     context = "\n".join(d["text"] for d in matches)
                     messages = [
@@ -80,9 +83,8 @@ async def collect(seed, limit, model, out):
                         ),
                         ChatMessage(
                             role="user",
-                            content="Historical repair notes:\n"
-                            + datamark(context)
-                            + "\nProgram:\n"
+                            content=("Historical repair notes:\n" + datamark(context) + "\n" if matches else "")
+                            + "Program:\n"
                             + datamark(case["code"]),
                         ),
                     ]
@@ -92,16 +94,16 @@ async def collect(seed, limit, model, out):
                         try:
                             result = await client.structured(role, messages, Classification, seed=seed, max_tokens=96)
                         except LLMError as exc:
-                            attempts.append(exc.record.model_dump(mode="json"))
+                            attempts.append(call_record(exc.record))
                         else:
-                            attempts.append(result.record.model_dump(mode="json"))
+                            attempts.append(call_record(result.record))
                             prediction = result.value.vulnerable
                             break
                     rec = {
                         "case": case["id"],
                         "dataset": dataset,
                         "rq": "rq1",
-                        "config": "b3",
+                        "config": baseline,
                         "seed": seed,
                         "label": case["vulnerable"],
                         "prediction": prediction,
@@ -119,7 +121,7 @@ async def collect(seed, limit, model, out):
                 "source": "CVEfixes-derived commit messages (BM25), " + index.data["revision"],
                 "license": "Original corpus licenses; derived local measurements",
                 "model": model,
-                "strategy": "dated BM25 top 3",
+                "strategy": "dated BM25 top 3" if baseline == "b3" else "program only",
                 "shards": index.data["shards"],
                 "validation": validation,
                 "records": records,
@@ -134,5 +136,6 @@ if __name__ == "__main__":
     parser.add_argument("--limit", type=int)
     parser.add_argument("--model", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--baseline", choices=["b2", "b3"], default="b3")
     args = parser.parse_args()
-    asyncio.run(collect(args.seed, args.limit, args.model, args.output))
+    asyncio.run(collect(args.seed, args.limit, args.model, args.output, args.baseline))

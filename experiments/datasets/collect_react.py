@@ -6,12 +6,14 @@ import json
 from pathlib import Path
 from typing import Literal
 
+from experiments.datasets.collect_d4_replay import episodes
 from experiments.datasets.collect_response import CASES
+from experiments.datasets.inference import call_record, experiment_client
 from experiments.run import ROOT, digest, encode, save
 from vigia.config import LLMRole, load_config
 from vigia.ingest.normalize import Normalizer, RawRecord
 from vigia.inventory import load_inventory
-from vigia.llm.client import ChatMessage, LLMClient, LLMError, TokenBudget
+from vigia.llm.client import ChatMessage, LLMError, TokenBudget
 from vigia.response.fastpath import load_catalog, load_map
 from vigia.schemas.base import LLMOutput
 
@@ -21,19 +23,35 @@ class Step(LLMOutput):
     recommendation: str
 
 
-async def collect(seed, model, out):
+def inputs(seed, extended, normalizer):
+    if extended:
+        for case, _, _, action, _, stream in episodes(seed):
+            data = encode(stream)
+            alerts = [
+                a
+                for i, (source, record) in enumerate(stream)
+                for a in normalizer.normalize(RawRecord(source, json.dumps(record), f"{seed}-{case}:{i}"))
+            ]
+            yield case, data, alerts, [action] if action else []
+    else:
+        for source, name, expected in CASES:
+            data = (ROOT / "tests/fixtures/sensors" / name).read_bytes()
+            yield name, data, normalizer.normalize(RawRecord(source, data.decode().strip(), name)), expected
+
+
+async def collect(seed, model, out, extended=False):
     cfg = load_config()
+    timeout = max(cfg.llm.request_timeout_s, cfg.llm_budget.deliberative_timeout_s)
+    cfg = cfg.model_copy(update={"llm": cfg.llm.model_copy(update={"request_timeout_s": timeout})})
     cfg.llm.active.models[LLMRole.PLANNER] = model
     directory = ROOT / "config"
     normalizer = Normalizer(load_inventory(directory), directory / "sigma")
     catalog = load_catalog(directory)
     rules = load_map(directory, catalog)
     rows = []
-    async with LLMClient(cfg) as client:
+    async with experiment_client(cfg) as client:
         await client.ensure_loaded(LLMRole.PLANNER)
-        for source, name, expected in CASES:
-            data = (ROOT / "tests/fixtures/sensors" / name).read_bytes()
-            alerts = normalizer.normalize(RawRecord(source, data.decode().strip(), name))
+        for name, data, alerts, expected in inputs(seed, extended, normalizer):
             observations = {
                 "read_rules": rules,
                 "read_alerts": [
@@ -58,9 +76,9 @@ async def collect(seed, model, out):
                         LLMRole.PLANNER, messages, Step, seed=seed, max_tokens=100, token_budget=budget
                     )
                 except LLMError as exc:
-                    calls.append(exc.record.model_dump(mode="json"))
+                    calls.append(call_record(exc.record))
                     break
-                calls.append(result.record.model_dump(mode="json"))
+                calls.append(call_record(result.record))
                 step = result.value
                 trajectory.append(step.operation)
                 if step.operation == "finish":
@@ -84,6 +102,7 @@ async def collect(seed, model, out):
                     "expected_playbooks": expected,
                     "selected_playbooks": selected,
                     "operations": trajectory,
+                    "cohort": "sensor-replay" if extended else "default",
                     "source_sha256": digest(data.replace(b"\r\n", b"\n")),
                     "calls": calls,
                 }
@@ -105,5 +124,6 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--model", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--extended", action="store_true")
     args = parser.parse_args()
-    asyncio.run(collect(args.seed, args.model, args.output))
+    asyncio.run(collect(args.seed, args.model, args.output, args.extended))

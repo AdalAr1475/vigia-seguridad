@@ -284,6 +284,16 @@ docker compose --profile test run --rm --no-deps -e VIGIA_F5_LIVE=1 testrunner p
 
 Los cargadores identificaron 397 pares inequívocos de PrimeVul y los 30 pares de símbolos de vulnapp. Las predicciones medidas en este piloto corresponden exclusivamente a CASTLE. La fila B2 identifica una variante local de 0,6B. El tamaño muestral y el uso de una única semilla limitan la interpretación de los intervalos.
 
-**Pendiente para el cierre completo.** Faltan la evaluación integral de detección en D1–D3 (incluidos B1 y B3 con corte temporal del RAG), la comparación B4, la medición D5 por canal y objetivo, las ablaciones restantes y las repeticiones del protocolo. El conjunto de comparaciones pareadas contrastables quedó vacío. La tabla distingue resultados medidos, estimaciones pendientes y métricas que no aplican.
+**Alcance del primer piloto.** Esas siete salidas corresponden a la muestra inicial. Las mediciones posteriores se detallan a continuación.
 
-[Tabla VII en Markdown](../experiments/analysis/tabla_vii.md) · [Tabla VII en CSV](../experiments/analysis/tabla_vii.csv) · [Reproducción y alcance](../experiments/README.md) · [Manifiesto de la muestra](../experiments/results/f6-manifest.json)
+### Ampliación del protocolo de §6, 9 de diciembre de 2026
+
+B2 y B3 clasificaron la misma muestra con las semillas 0–4. Cada semilla incluye un par de funciones de PrimeVul, un programa CASTLE y un par vulnerable/corregido de vulnapp. Se reservó el 20 % por unidades antes del muestreo y se excluyeron duplicados del código de validación. B3 recuperó hasta tres notas históricas con BM25. El índice filtra por fecha de publicación y reparación y excluye el repositorio y las CVE del caso cuando estos datos están disponibles. La fecha del cambio limita también los casos de PrimeVul.
+
+El servicio Ollama en CPU dio errores y tiempos de espera. La repetición utilizó Qwen de 0,6B en llama.cpp b13107 con Vulkan local. Cada llamada conserva el hash de los pesos, la semilla, los hashes de la entrada y del esquema, la duración y el consumo de tokens. B1 acepta un negativo únicamente con cobertura de Semgrep sin error de análisis y líneas extraídas por CodeQL para ese archivo. Un hallazgo positivo conserva su evidencia aunque la otra herramienta se abstenga.
+
+En D4 se prepararon 12 escenarios de sensor con diez repeticiones y 30 controles benignos por semilla. Las etiquetas de técnica proceden de los sensores. Esta reproducción mide la normalización y la decisión de playbook. El MTTC publicado sigue procediendo de los tres bloqueos de F3. Retirar las correspondencias curadas de CWE-89/T1190 dejó empatados los dos activos de F5, con NDCG@10 de 0,815465 frente a 1,000000. También se recalcularon los estados de los grupos de F2 al retirar la confirmación dinámica.
+
+**Estado de cierre.** F6 sigue en curso. D5 se difiere a la siguiente iteración. Siguen pendientes el contraste integral con VIGÍA sobre D1–D3, la calibración de umbrales y pesos, la segunda familia de modelos, los tiempos y efectos de contención por escenario y la comparación instrumental completa CPU/GPU.
+
+[Tabla VII en Markdown](../experiments/analysis/tabla_vii.md) · [Tabla VII en CSV](../experiments/analysis/tabla_vii.csv) · [Comparaciones pareadas](../experiments/analysis/paired_comparisons.json) · [Manifiesto](../experiments/results/f6-manifest.json)

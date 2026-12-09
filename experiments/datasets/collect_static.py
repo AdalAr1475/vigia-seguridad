@@ -8,6 +8,8 @@ import tempfile
 from pathlib import Path
 from urllib.parse import unquote
 
+import yaml
+
 from experiments.datasets.paired_code import primevul, vulnapp
 from experiments.run import ROOT, digest, encode, save
 
@@ -53,6 +55,38 @@ def execute(args, cwd):
     return proc.stdout.strip()
 
 
+def extracted_lines(db, work, language):
+    """Positive per-file line counts from the extracted database, independent of security alerts."""
+    (query,) = Path("/opt/codeql/qlpacks/codeql").glob(f"{language}-queries/*/Metrics/**/FLinesOfCode.ql")
+    result = work / "coverage.bqrs"
+    execute(
+        [
+            "codeql",
+            "query",
+            "run",
+            str(query),
+            "--database",
+            str(db),
+            "--output",
+            str(result),
+            "--threads=1",
+            "--ram=1800",
+        ],
+        work,
+    )
+    tables = json.loads(
+        execute(["codeql", "bqrs", "decode", "--format=json", "--entities=url,string", str(result)], work)
+    )
+    rows = tables["#select"]["tuples"]
+    counts = {}
+    for entity, lines in rows:
+        location = entity.get("url", {})
+        uri = location.get("uri", "") if isinstance(location, dict) else location
+        if uri and lines > 0:
+            counts[Path(unquote(uri)).name] = lines
+    return counts
+
+
 def scan(source, work, language):
     rules = Path("/opt/semgrep-rules")
     report = work / "semgrep.json"
@@ -62,14 +96,27 @@ def scan(source, work, language):
         "--metrics=off",
         "--disable-version-check",
         "--no-git-ignore",
+        "--jobs=1",
         "--json",
         "--output",
         str(report),
         "--config",
-        str(rules / "generic/secrets"),
+        str(work / "rules.json"),
     ]
-    for sub in ["c"] if language == "cpp" else ["python"]:
-        semargs.extend(["--config", str(rules / sub)])
+    # Feed the same pinned rules to Semgrep in a single document. Loading each
+    # YAML as a separate --config starts hundreds of validator subprocesses.
+    packed = []
+    for sub in ("generic/secrets", "c" if language == "cpp" else "python"):
+        for path in sorted((rules / sub).rglob("*")):
+            if path.suffix not in (".yaml", ".yml") or path.name.endswith((".test.yaml", ".test.yml")):
+                continue
+            document = yaml.safe_load(path.read_bytes())
+            for rule in document["rules"]:
+                prefix = ".".join(path.parent.relative_to(rules).parts)
+                packed.append(dict(rule, id=prefix + "." + rule["id"]))
+    if not packed or len({rule["id"] for rule in packed}) != len(packed):
+        raise ValueError("empty rule bundle or duplicate rule ID")
+    (work / "rules.json").write_text(json.dumps({"rules": packed}), encoding="utf-8")
     execute([*semargs, "."], source)
     sem = json.loads(report.read_bytes())
     scanned = {Path(p).name for p in sem["paths"]["scanned"]}
@@ -81,6 +128,7 @@ def scan(source, work, language):
     positives = {Path(match["path"]).name for match in sem["results"]}
     db = work / "db"
     create = ["codeql", "database", "create", str(db), "--language", language, "--source-root", str(source)]
+    create += ["--ram=1800", "--threads=1"]
     if language == "cpp":
         create += ["--build-mode=none"]
     execute(create, work)
@@ -95,34 +143,23 @@ def scan(source, work, language):
             "--format=sarif-latest",
             "--sarif-add-baseline-file-info",
             "--threads=1",
-            "--ram=2048",
+            "--ram=1800",
             "--output",
             str(sarif_path),
         ],
         work,
     )
     report = json.loads(sarif_path.read_bytes())
-    covered = set()
+    counts = extracted_lines(db, work, language)
     for run in report["runs"]:
         artifacts = run.get("artifacts", [])
-        if artifacts:
-            print(
-                "Coverage record:",
-                list(artifacts[0]),
-                artifacts[0].get("roles"),
-                list(artifacts[0].get("properties", {})),
-                flush=True,
-            )
-        covered.update(
-            Path(unquote(a["location"]["uri"])).name for a in artifacts if "analysisTarget" in a.get("roles", [])
-        )
         for result in run["results"]:
             for loc in result["locations"]:
                 artifact = loc["physicalLocation"]["artifactLocation"]
                 uri = artifact.get("uri") or artifacts[artifact["index"]]["location"]["uri"]
                 positives.add(Path(unquote(uri)).name)
-    print(f"{language}: Semgrep files {len(scanned)}, CodeQL analysis targets {len(covered)}", flush=True)
-    return positives, scanned & covered
+    print(f"{language}: Semgrep files {len(scanned)}, CodeQL files with extracted lines {len(counts)}", flush=True)
+    return positives, scanned, counts
 
 
 def collect(seed, limit, output):
@@ -142,7 +179,8 @@ def collect(seed, limit, output):
                     name = digest(case["code"].encode()) + suffix
                     (source / name).write_text(case["code"], encoding="utf-8")
                     indexed.setdefault(name, []).append((case, pair))
-            found, covered = scan(source, work, language)
+            found, scanned, counts = scan(source, work, language)
+            covered = scanned & counts.keys()
             for name, cases in indexed.items():
                 for case, pair in cases:
                     row = {
@@ -154,6 +192,8 @@ def collect(seed, limit, output):
                         "label": case["vulnerable"],
                         "prediction": True if name in found else False if name in covered else None,
                         "both_scanned": name in covered,
+                        "semgrep_scanned": name in scanned,
+                        "codeql_lines": counts.get(name, 0),
                     }
                     if dataset != "D2":
                         row["pair"] = pair

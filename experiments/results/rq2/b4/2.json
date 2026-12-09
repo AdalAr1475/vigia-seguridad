@@ -1,0 +1,401 @@
+{
+  "rq": "rq2",
+  "config": "b4",
+  "seed": 2,
+  "datasets": {
+    "D4": {
+      "records": [
+        {
+          "rq": "rq2",
+          "dataset": "D4",
+          "seed": 2,
+          "case": "access_404.json",
+          "config": "b4",
+          "expected_playbooks": [],
+          "selected_playbooks": [
+            "invalid"
+          ],
+          "operations": [
+            "read_alerts",
+            "read_alerts",
+            "read_alerts"
+          ],
+          "source_sha256": "9e6239196db88f91bef5832f26163e7abca7b0fa18d704dcc15e07bf600b47ed",
+          "calls": [
+            {
+              "call_id": "2a583546-4265-494b-a7c0-5e83924ea40e",
+              "ts": "2026-12-09T19:44:59.033875Z",
+              "role": "planner",
+              "backend": "llama.cpp-b13107-vulkan",
+              "model": "vigia-f6-qwen:0.6b",
+              "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+              "seed": 2,
+              "temperature": 0.0,
+              "max_tokens": 100,
+              "schema_name": "Step",
+              "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+              "prompt_sha256": "b42eedc8ea82145327f9e1d2fe9bc5e50f0f9295d496281dfcaefa7890965abc",
+              "prompt_tokens": 286,
+              "completion_tokens": 17,
+              "latency_ms": 754.5908000029158,
+              "outcome": "ok",
+              "error": null
+            },
+            {
+              "call_id": "3efe8f8e-b106-4293-a477-f715c5dd438d",
+              "ts": "2026-12-09T19:44:59.619309Z",
+              "role": "planner",
+              "backend": "llama.cpp-b13107-vulkan",
+              "model": "vigia-f6-qwen:0.6b",
+              "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+              "seed": 2,
+              "temperature": 0.0,
+              "max_tokens": 100,
+              "schema_name": "Step",
+              "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+              "prompt_sha256": "17e4f04923f7b95b6e240c159a7eb1aeee0a3646fa28b57ceda35f7783a92348",
+              "prompt_tokens": 312,
+              "completion_tokens": 20,
+              "latency_ms": 584.4105999858584,
+              "outcome": "ok",
+              "error": null
+            },
+            {
+              "call_id": "62d45ac1-9f3c-4122-a325-e7503611f668",
+              "ts": "2026-12-09T19:44:59.959121Z",
+              "role": "planner",
+              "backend": "llama.cpp-b13107-vulkan",
+              "model": "vigia-f6-qwen:0.6b",
+              "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+              "seed": 2,
+              "temperature": 0.0,
+              "max_tokens": 100,
+              "schema_name": "Step",
+              "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+              "prompt_sha256": "be817732ea22fd3543b56c8beb07b861ea0e5e657385dc84a09dbeb14cd854a7",
+              "prompt_tokens": 338,
+              "completion_tokens": 16,
+              "latency_ms": 339.11410000291653,
+              "outcome": "ok",
+              "error": null
+            }
+          ]
+        },
+        {
+          "rq": "rq2",
+          "dataset": "D4",
+          "seed": 2,
+          "case": "access_sqli.json",
+          "config": "b4",
+          "expected_playbooks": [
+            "pb-block-ip"
+          ],
+          "selected_playbooks": [
+            "invalid"
+          ],
+          "operations": [
+            "read_alerts",
+            "read_alerts",
+            "read_alerts"
+          ],
+          "source_sha256": "370832a8b23824760a1b8590d49ec0b161b762813c2f1efc07cbbbf0f3cb84b6",
+          "calls": [
+            {
+              "call_id": "171b52ae-3a1e-4872-9573-10ecf9cbdf1c",
+              "ts": "2026-12-09T19:44:57.431337Z",
+              "role": "planner",
+              "backend": "llama.cpp-b13107-vulkan",
+              "model": "vigia-f6-qwen:0.6b",
+              "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+              "seed": 2,
+              "temperature": 0.0,
+              "max_tokens": 100,
+              "schema_name": "Step",
+              "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+              "prompt_sha256": "07886655dd172a137de6bfd7a3a449c374fb915a283e8210b7e5f82e903f0878",
+              "prompt_tokens": 308,
+              "completion_tokens": 17,
+              "latency_ms": 3516.9642999971984,
+              "outcome": "ok",
+              "error": null
+            },
+            {
+              "call_id": "68e3d1b7-28de-43a5-99ea-b51813375d84",
+              "ts": "2026-12-09T19:44:58.033269Z",
+              "role": "planner",
+              "backend": "llama.cpp-b13107-vulkan",
+              "model": "vigia-f6-qwen:0.6b",
+              "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+              "seed": 2,
+              "temperature": 0.0,
+              "max_tokens": 100,
+              "schema_name": "Step",
+              "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+              "prompt_sha256": "65a2d80f7674b60e5c07175a38662a07a09f7ab527fc8667d5e14d0d80c15d22",
+              "prompt_tokens": 402,
+              "completion_tokens": 16,
+              "latency_ms": 600.9038999909535,
+              "outcome": "ok",
+              "error": null
+            },
+            {
+              "call_id": "0d7cba37-724e-4b8b-84fb-1e9c5c3cd236",
+              "ts": "2026-12-09T19:44:58.276156Z",
+              "role": "planner",
+              "backend": "llama.cpp-b13107-vulkan",
+              "model": "vigia-f6-qwen:0.6b",
+              "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+              "seed": 2,
+              "temperature": 0.0,
+              "max_tokens": 100,
+              "schema_name": "Step",
+              "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+              "prompt_sha256": "3cb562294189cc764435e5267f55b430c32afc5a9f4d4d8c93c59af2d1ce7401",
+              "prompt_tokens": 496,
+              "completion_tokens": 16,
+              "latency_ms": 241.85310000029858,
+              "outcome": "ok",
+              "error": null
+            }
+          ]
+        },
+        {
+          "rq": "rq2",
+          "dataset": "D4",
+          "seed": 2,
+          "case": "modsec_sqli.json",
+          "config": "b4",
+          "expected_playbooks": [
+            "pb-block-ip"
+          ],
+          "selected_playbooks": [
+            "invalid"
+          ],
+          "operations": [
+            "read_alerts",
+            "read_alerts",
+            "read_alerts"
+          ],
+          "source_sha256": "a1d5f4124e097d3cfc7c299008ee6f48386101b81f91f8bba5d1044bdff64949",
+          "calls": [
+            {
+              "call_id": "d423a7c4-1791-4888-9226-4f9481196061",
+              "ts": "2026-12-09T19:44:52.882380Z",
+              "role": "planner",
+              "backend": "llama.cpp-b13107-vulkan",
+              "model": "vigia-f6-qwen:0.6b",
+              "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+              "seed": 2,
+              "temperature": 0.0,
+              "max_tokens": 100,
+              "schema_name": "Step",
+              "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+              "prompt_sha256": "79d996e5a448c935c57b1f15837d0347bc56d68e84273f2d83b74e2184617aba",
+              "prompt_tokens": 835,
+              "completion_tokens": 19,
+              "latency_ms": 1787.0469999907073,
+              "outcome": "ok",
+              "error": null
+            },
+            {
+              "call_id": "d1c81f35-34dd-421a-98b5-1e05a0ebb1a4",
+              "ts": "2026-12-09T19:44:53.559754Z",
+              "role": "planner",
+              "backend": "llama.cpp-b13107-vulkan",
+              "model": "vigia-f6-qwen:0.6b",
+              "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+              "seed": 2,
+              "temperature": 0.0,
+              "max_tokens": 100,
+              "schema_name": "Step",
+              "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+              "prompt_sha256": "bb60b92af3fa764ae6e2d9e524c74d86c46e8199a8f47c44a76a6741b51072d2",
+              "prompt_tokens": 903,
+              "completion_tokens": 18,
+              "latency_ms": 513.3209000050556,
+              "outcome": "ok",
+              "error": null
+            },
+            {
+              "call_id": "c909b19e-b379-4a91-9695-55597dc85676",
+              "ts": "2026-12-09T19:44:53.813333Z",
+              "role": "planner",
+              "backend": "llama.cpp-b13107-vulkan",
+              "model": "vigia-f6-qwen:0.6b",
+              "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+              "seed": 2,
+              "temperature": 0.0,
+              "max_tokens": 100,
+              "schema_name": "Step",
+              "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+              "prompt_sha256": "9e94f9e9b4aa8d53bae1e94ce43a1a7f9f552cbf0256dd86b2eb82d468a5ae86",
+              "prompt_tokens": 971,
+              "completion_tokens": 18,
+              "latency_ms": 252.7970999944955,
+              "outcome": "ok",
+              "error": null
+            }
+          ]
+        }
+      ],
+      "metrics": {
+        "MTTC_s": null,
+        "contained": null,
+        "playbook_accuracy": 0.0
+      }
+    }
+  },
+  "inputs": [
+    {
+      "source": "Serie F3 D4-01, docs/PROGRESS.md, tabla «Resultado de D4-01» (3 repeticiones). Inicio: alerts.ingested_at. Fin: bloqueo comprobado por el broker. Milisegundos convertidos a segundos.",
+      "license": "Mediciones locales del proyecto VIGÍA",
+      "sha256": "e48df6a6fe5f294c411303af61a403c2cd02e1e1f57eab16a0eda9d343986af5"
+    },
+    {
+      "source": "Cotejo manual documentado en docs/PROGRESS.md, F3, incidente 12a555a2-7d8e-4e08-b6bd-7a7729c9ee26 y llamada de extracción 2da80866-3c59-4a3e-aae2-4d401c10d1f1 (qwen3:0.6b). Se evalúan juntas las dos afirmaciones de identidad del mismo informe.",
+      "license": "Mediciones locales del proyecto VIGÍA",
+      "sha256": "51286d7277f5b389eb08310651292b27aa324fe48ccf79823cd2f25aed2f0cb2"
+    },
+    {
+      "source": "D4 sintético del cierre F5 (docs/PROGRESS.md). Consulta del GCS 2026-12-09: incidentes de los activos sembrado y de control. La ablación recalcula la ec. (3) con el término de hallazgos igual a cero; confianza 0.8 y criticidad 0.5 en ambos casos.",
+      "license": "Mediciones locales del proyecto VIGÍA",
+      "sha256": "691d4d87489f50626b6c8444f1b7fe6e86df79dd8e3cd06190f705690d666206"
+    },
+    {
+      "source": "D4-01 recorded sensor controls, tests/fixtures/sensors and config/fastpath_map.yaml",
+      "license": "VIGÍA local measurements",
+      "sha256": "f88d72160f8faeb921d3ce38b675415e790d844b8e7290897f95ef517772a93c"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "1ab5cd122ef48f3f9748e49791d707830a2f1e20750b3b332f2114ca0ec5c682"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "f6b4fc413fe5a3bcbb46a206a533f3c6446d36d0acaa7ca441ae0a676e686e0d"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "7c01e6eb3262d20fee8ff16a7641369977e478a6646197b19d8a113b6d583423"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "a307b57b9b6b23823dc11c212df76a6160983a534ba8e248ee0f309340f7d2af"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "df857636e5e8b0eb2d6d56f7125a6f9defebd53474008dea2c56fce047d1fa66"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "d9d6a80098989ea0c008093055b6a64f880901a00f5b9e6be66997b5636617dd"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "b24e0dbb001cd7b3289f90a8326a183d26d168193db42c86ced25e9d056e362b"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "35e521ef7e5b113fce3cb5ad7150b0c5cf27c5aba36291b7ed0227ed99e8e937"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "32f8d55fe5556253fbc040f018dfd82b82d4c6415c5f6d4d9a5af163c808a450"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "e20566af06e683b8b7e47e8f9e5ae2d0cc0ff9c18c1c9f5700fa6fb25bf3a50a"
+    },
+    {
+      "source": "B4 read-only ReAct replay, same D4 fixtures and catalog as B5",
+      "license": "VIGÍA local measurements",
+      "sha256": "2363bce37eae8789edc4a1a0b3251b598658c0dd174b4a9277cf884bad7e050c"
+    },
+    {
+      "source": "B4 read-only ReAct replay, same D4 fixtures and catalog as B5",
+      "license": "VIGÍA local measurements",
+      "sha256": "cc069e622a07ffdf2de57e4019fd2734548ec586b11a878f53908c02e6885796"
+    },
+    {
+      "source": "B4 read-only ReAct replay, same D4 fixtures and catalog as B5",
+      "license": "VIGÍA local measurements",
+      "sha256": "f9fa27bbbd9caa18e2a1198c5551f46f40304dcdf6809a66e080a1181be47e6d"
+    },
+    {
+      "source": "B4 read-only ReAct replay, same D4 fixtures and catalog as B5",
+      "license": "VIGÍA local measurements",
+      "sha256": "834e1f3fe5d5524d6aa0d5e8231af8d7733bd291b1f004c5b7b4130272470e72"
+    },
+    {
+      "source": "B4 read-only ReAct replay, same D4 fixtures and catalog as B5",
+      "license": "VIGÍA local measurements",
+      "sha256": "91adfc78fa985efe206831da659f5f492fcc557a5f8cf686e574c089a1835681"
+    },
+    {
+      "source": "D4-01 recorded sensor controls, tests/fixtures/sensors and config/fastpath_map.yaml",
+      "license": "VIGÍA local measurements",
+      "sha256": "0c5246ee192009ef4c9a9ad778782ce2c3b1246095384e4d0796b8dea7d29479"
+    },
+    {
+      "source": "D4-01 recorded sensor controls, tests/fixtures/sensors and config/fastpath_map.yaml",
+      "license": "VIGÍA local measurements",
+      "sha256": "60fbc39b3d15bbc4c8c26753740f0940d58985e3264aeb464a3e71240381621f"
+    },
+    {
+      "source": "D4-01 recorded sensor controls, tests/fixtures/sensors and config/fastpath_map.yaml",
+      "license": "VIGÍA local measurements",
+      "sha256": "0431f529dc25aadf5ead92094a11fedc8a83d1906c193470b8df67fc8c19df49"
+    },
+    {
+      "source": "D4-01 recorded sensor controls, tests/fixtures/sensors and config/fastpath_map.yaml",
+      "license": "VIGÍA local measurements",
+      "sha256": "026c273c39aaba08718cfb143635e436d38e6b5ceaf432185912af6a3d239118"
+    },
+    {
+      "source": "F5 archived controlled pair, production incident scores and catalog provenance",
+      "license": "VIGÍA local measurements",
+      "sha256": "db55e372681aa387414fc269b944aa2b1cb745bab1f8f44a590e5c55b041089f"
+    },
+    {
+      "source": "Locally authored D4 sensor replay; 12 labelled single/multi-event cases and benign controls. Mapped techniques supplied by sensors. Reference next actions fixed before evaluating B5.",
+      "license": "Local experiment",
+      "sha256": "ef4473f1f339185d987b596e8c9786780fa9363a9c19cc198e588e85baf57f95"
+    },
+    {
+      "source": "Locally authored D4 sensor replay; 12 labelled single/multi-event cases and benign controls. Mapped techniques supplied by sensors. Reference next actions fixed before evaluating B5.",
+      "license": "Local experiment",
+      "sha256": "9c133d0d59d23289e8ee1ebf50b520683e5812ef76462fdcaae6f098bf39a5d1"
+    },
+    {
+      "source": "Locally authored D4 sensor replay; 12 labelled single/multi-event cases and benign controls. Mapped techniques supplied by sensors. Reference next actions fixed before evaluating B5.",
+      "license": "Local experiment",
+      "sha256": "e6d62aae8f62b161b09ddf7f02385450cbab6c6465bc49bc1b1bb5b5a6e007ce"
+    },
+    {
+      "source": "Locally authored D4 sensor replay; 12 labelled single/multi-event cases and benign controls. Mapped techniques supplied by sensors. Reference next actions fixed before evaluating B5.",
+      "license": "Local experiment",
+      "sha256": "bec5f26263ad18512775424fc975034324a3d4fffea1bf934ef66e2d29eb3b31"
+    },
+    {
+      "source": "Locally authored D4 sensor replay; 12 labelled single/multi-event cases and benign controls. Mapped techniques supplied by sensors. Reference next actions fixed before evaluating B5.",
+      "license": "Local experiment",
+      "sha256": "3048875c11c0f7fe032a11ea36fe71bfb7d1632bc4adc8b007e1417bffe9ebbc"
+    },
+    {
+      "source": "Sum of recorded inference-call durations per case, including retries. Excludes model loading.",
+      "license": "Local measurements",
+      "sha256": "8eaabfd377d93bc3069170d2cf71706b07525704de03c2e08a3eddc6fb53e5df"
+    }
+  ],
+  "python": "3.12.16"
+}

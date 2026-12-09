@@ -1,0 +1,1041 @@
+{
+  "source": "Extractor and grounding function on labelled Suricata sensor replay. RQ4 identity fields only.",
+  "license": "VIGÍA local measurements",
+  "records": [
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 0,
+      "case": "replay-scanner-02-indicators",
+      "cohort": "sensor-identities",
+      "config": "minus-verifier",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.161"
+        ]
+      ],
+      "input_sha256": "c83397e2b1f45510199fc80d91de1c6bb4d84d35c6e1d190f96761bfb5109790",
+      "call_id": "5541dc11-5ed4-4f16-b067-bde9604098a4"
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 0,
+      "case": "replay-scanner-02-indicators",
+      "cohort": "sensor-identities",
+      "config": "vigia",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.161"
+        ]
+      ],
+      "input_sha256": "c83397e2b1f45510199fc80d91de1c6bb4d84d35c6e1d190f96761bfb5109790",
+      "call_id": "5541dc11-5ed4-4f16-b067-bde9604098a4",
+      "calls": [
+        {
+          "call_id": "5541dc11-5ed4-4f16-b067-bde9604098a4",
+          "ts": "2026-12-09T20:17:03.228764Z",
+          "role": "extractor",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 0,
+          "temperature": 0.0,
+          "max_tokens": 8000,
+          "schema_name": "Extraction",
+          "schema_sha256": "1c6027925b61944f8ad6238932583cdf370025077dc212dd7a8208d930c787a7",
+          "prompt_sha256": "37074f07dc2a629f530ff40f7ffbc277140d89c9d2cd51b0e08ab7f74f171cfd",
+          "prompt_tokens": 160,
+          "completion_tokens": 1574,
+          "latency_ms": 24717.90050000709,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 0,
+      "case": "replay-sqli-00-indicators",
+      "cohort": "sensor-identities",
+      "config": "minus-verifier",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.205"
+        ]
+      ],
+      "input_sha256": "1856179ad2c05bb85a64cca403d52d0e0c4408f73daa2e2d3951afe30ac67b4b",
+      "call_id": "5e38c54a-0b1c-4382-af08-23af7d8cd3fa"
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 0,
+      "case": "replay-sqli-00-indicators",
+      "cohort": "sensor-identities",
+      "config": "vigia",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.205"
+        ]
+      ],
+      "input_sha256": "1856179ad2c05bb85a64cca403d52d0e0c4408f73daa2e2d3951afe30ac67b4b",
+      "call_id": "5e38c54a-0b1c-4382-af08-23af7d8cd3fa",
+      "calls": [
+        {
+          "call_id": "5e38c54a-0b1c-4382-af08-23af7d8cd3fa",
+          "ts": "2026-12-09T20:17:45.929749Z",
+          "role": "extractor",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 0,
+          "temperature": 0.0,
+          "max_tokens": 8000,
+          "schema_name": "Extraction",
+          "schema_sha256": "1c6027925b61944f8ad6238932583cdf370025077dc212dd7a8208d930c787a7",
+          "prompt_sha256": "a36cd131d2d0674a0e58745b72b23abce6f5bbde1b1d87dc0fee3cdfb966e2e1",
+          "prompt_tokens": 156,
+          "completion_tokens": 1574,
+          "latency_ms": 41912.8081999952,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 0,
+      "case": "replay-sweep-01-indicators",
+      "cohort": "sensor-identities",
+      "config": "minus-verifier",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.22"
+        ],
+        [
+          "ipv4",
+          "192.0.2.218"
+        ]
+      ],
+      "input_sha256": "7e6a7156eeb5748a9e32d8bd6661f15f2146f5886cecb9b459371ff95d1fb528",
+      "call_id": "936d0c33-76d2-4056-98fc-2c2cf84ad676"
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 0,
+      "case": "replay-sweep-01-indicators",
+      "cohort": "sensor-identities",
+      "config": "vigia",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.22"
+        ],
+        [
+          "ipv4",
+          "192.0.2.218"
+        ]
+      ],
+      "input_sha256": "7e6a7156eeb5748a9e32d8bd6661f15f2146f5886cecb9b459371ff95d1fb528",
+      "call_id": "936d0c33-76d2-4056-98fc-2c2cf84ad676",
+      "calls": [
+        {
+          "call_id": "936d0c33-76d2-4056-98fc-2c2cf84ad676",
+          "ts": "2026-12-09T20:18:02.410128Z",
+          "role": "extractor",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 0,
+          "temperature": 0.0,
+          "max_tokens": 8000,
+          "schema_name": "Extraction",
+          "schema_sha256": "1c6027925b61944f8ad6238932583cdf370025077dc212dd7a8208d930c787a7",
+          "prompt_sha256": "f7e7074b7793cad32a3d476aa4489ca045c9c7f3d5b8002a1e26143b1cf65c52",
+          "prompt_tokens": 156,
+          "completion_tokens": 1574,
+          "latency_ms": 16274.829000001773,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 1,
+      "case": "replay-sweep-01-indicators",
+      "cohort": "sensor-identities",
+      "config": "minus-verifier",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.22"
+        ],
+        [
+          "ipv4",
+          "192.0.2.5"
+        ]
+      ],
+      "input_sha256": "7acaba8b30536e45819e3779ce6bb05d05c2af481f2c236471239367fc349334",
+      "call_id": "3b215cf4-d63f-4b44-b3ed-3b1485346e57"
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 1,
+      "case": "replay-sweep-01-indicators",
+      "cohort": "sensor-identities",
+      "config": "vigia",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.22"
+        ],
+        [
+          "ipv4",
+          "192.0.2.5"
+        ]
+      ],
+      "input_sha256": "7acaba8b30536e45819e3779ce6bb05d05c2af481f2c236471239367fc349334",
+      "call_id": "3b215cf4-d63f-4b44-b3ed-3b1485346e57",
+      "calls": [
+        {
+          "call_id": "3b215cf4-d63f-4b44-b3ed-3b1485346e57",
+          "ts": "2026-12-09T20:18:21.098945Z",
+          "role": "extractor",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 1,
+          "temperature": 0.0,
+          "max_tokens": 8000,
+          "schema_name": "Extraction",
+          "schema_sha256": "1c6027925b61944f8ad6238932583cdf370025077dc212dd7a8208d930c787a7",
+          "prompt_sha256": "751441bee0eae6bc55102094363561117a69ab4fb956c4418277dea78a964c5e",
+          "prompt_tokens": 154,
+          "completion_tokens": 1510,
+          "latency_ms": 18520.004599995445,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 1,
+      "case": "replay-scanner-02-indicators",
+      "cohort": "sensor-identities",
+      "config": "minus-verifier",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.195"
+        ]
+      ],
+      "input_sha256": "db121aa809d11f70b105c49ae2c2e99f2304a5d5282c9ab63ad94173484bfc65",
+      "call_id": "f466705a-de81-417f-a767-5413f7358c47"
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 1,
+      "case": "replay-scanner-02-indicators",
+      "cohort": "sensor-identities",
+      "config": "vigia",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.195"
+        ]
+      ],
+      "input_sha256": "db121aa809d11f70b105c49ae2c2e99f2304a5d5282c9ab63ad94173484bfc65",
+      "call_id": "f466705a-de81-417f-a767-5413f7358c47",
+      "calls": [
+        {
+          "call_id": "f466705a-de81-417f-a767-5413f7358c47",
+          "ts": "2026-12-09T20:18:34.552469Z",
+          "role": "extractor",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 1,
+          "temperature": 0.0,
+          "max_tokens": 8000,
+          "schema_name": "Extraction",
+          "schema_sha256": "1c6027925b61944f8ad6238932583cdf370025077dc212dd7a8208d930c787a7",
+          "prompt_sha256": "25a13da40807637d2f100e38062d61973c9ec7d6648b8fa3cffbefdd1d5d39f7",
+          "prompt_tokens": 160,
+          "completion_tokens": 1574,
+          "latency_ms": 13450.482999993255,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 1,
+      "case": "replay-sqli-00-indicators",
+      "cohort": "sensor-identities",
+      "config": "minus-verifier",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.11"
+        ]
+      ],
+      "input_sha256": "0da6f89c2f57881e7f8cbc0b65469cd11abb774d11c47321d164baf2efcdabc9",
+      "call_id": "50c90a24-5c7a-4757-b9f5-38787ddd2f66"
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 1,
+      "case": "replay-sqli-00-indicators",
+      "cohort": "sensor-identities",
+      "config": "vigia",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.11"
+        ]
+      ],
+      "input_sha256": "0da6f89c2f57881e7f8cbc0b65469cd11abb774d11c47321d164baf2efcdabc9",
+      "call_id": "50c90a24-5c7a-4757-b9f5-38787ddd2f66",
+      "calls": [
+        {
+          "call_id": "50c90a24-5c7a-4757-b9f5-38787ddd2f66",
+          "ts": "2026-12-09T20:18:48.236033Z",
+          "role": "extractor",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 1,
+          "temperature": 0.0,
+          "max_tokens": 8000,
+          "schema_name": "Extraction",
+          "schema_sha256": "1c6027925b61944f8ad6238932583cdf370025077dc212dd7a8208d930c787a7",
+          "prompt_sha256": "dfc39b04bfa9abc4d9ef11ef5eb8efb04fc6bf3ce1b0b369d5d31032d4834d71",
+          "prompt_tokens": 155,
+          "completion_tokens": 1542,
+          "latency_ms": 13612.88549999881,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 2,
+      "case": "replay-scanner-02-indicators",
+      "cohort": "sensor-identities",
+      "config": "minus-verifier",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.64"
+        ]
+      ],
+      "input_sha256": "f3b71013d67c7529e607aed83743a0541e4927e934792b94e1af418536eb1b86",
+      "call_id": "c34f5c57-4e5c-43b1-92a9-369f2e6c1606"
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 2,
+      "case": "replay-scanner-02-indicators",
+      "cohort": "sensor-identities",
+      "config": "vigia",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.64"
+        ]
+      ],
+      "input_sha256": "f3b71013d67c7529e607aed83743a0541e4927e934792b94e1af418536eb1b86",
+      "call_id": "c34f5c57-4e5c-43b1-92a9-369f2e6c1606",
+      "calls": [
+        {
+          "call_id": "c34f5c57-4e5c-43b1-92a9-369f2e6c1606",
+          "ts": "2026-12-09T20:19:03.621399Z",
+          "role": "extractor",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 8000,
+          "schema_name": "Extraction",
+          "schema_sha256": "1c6027925b61944f8ad6238932583cdf370025077dc212dd7a8208d930c787a7",
+          "prompt_sha256": "a28fc6827b3d2a8ca3ee43d41a3ca7db0a8137391f6e204b73857d4a3efaa6ab",
+          "prompt_tokens": 159,
+          "completion_tokens": 1542,
+          "latency_ms": 15361.540400001104,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 2,
+      "case": "replay-sqli-00-indicators",
+      "cohort": "sensor-identities",
+      "config": "minus-verifier",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.132"
+        ]
+      ],
+      "input_sha256": "f1a31a73cce1c7ea2c8869895417bd13a2f360425601699608822a00adbe6e0f",
+      "call_id": "8e96caaa-b230-40c8-a319-adb5a63a5491"
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 2,
+      "case": "replay-sqli-00-indicators",
+      "cohort": "sensor-identities",
+      "config": "vigia",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.132"
+        ]
+      ],
+      "input_sha256": "f1a31a73cce1c7ea2c8869895417bd13a2f360425601699608822a00adbe6e0f",
+      "call_id": "8e96caaa-b230-40c8-a319-adb5a63a5491",
+      "calls": [
+        {
+          "call_id": "8e96caaa-b230-40c8-a319-adb5a63a5491",
+          "ts": "2026-12-09T20:19:36.305792Z",
+          "role": "extractor",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 8000,
+          "schema_name": "Extraction",
+          "schema_sha256": "1c6027925b61944f8ad6238932583cdf370025077dc212dd7a8208d930c787a7",
+          "prompt_sha256": "22e436bed7ecf0fa0b5dd1006ddaad6b38837967775108961ad63b819cc657bb",
+          "prompt_tokens": 156,
+          "completion_tokens": 1574,
+          "latency_ms": 32287.653100007446,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 2,
+      "case": "replay-sweep-01-indicators",
+      "cohort": "sensor-identities",
+      "config": "minus-verifier",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.22"
+        ],
+        [
+          "ipv4",
+          "192.0.2.36"
+        ]
+      ],
+      "input_sha256": "9c09e8719700918f005be88b2cce2aaf6192c2bd186d977bfc87aaae50a9d5d3",
+      "call_id": "e57ba31c-1b91-4061-9405-67d879a3b30d"
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 2,
+      "case": "replay-sweep-01-indicators",
+      "cohort": "sensor-identities",
+      "config": "vigia",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.22"
+        ],
+        [
+          "ipv4",
+          "192.0.2.36"
+        ]
+      ],
+      "input_sha256": "9c09e8719700918f005be88b2cce2aaf6192c2bd186d977bfc87aaae50a9d5d3",
+      "call_id": "e57ba31c-1b91-4061-9405-67d879a3b30d",
+      "calls": [
+        {
+          "call_id": "e57ba31c-1b91-4061-9405-67d879a3b30d",
+          "ts": "2026-12-09T20:19:57.036030Z",
+          "role": "extractor",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 8000,
+          "schema_name": "Extraction",
+          "schema_sha256": "1c6027925b61944f8ad6238932583cdf370025077dc212dd7a8208d930c787a7",
+          "prompt_sha256": "8800658c8d831c3cd5c9254ed66b438aa6afccd4fff7750f099c771ba5f1ec12",
+          "prompt_tokens": 155,
+          "completion_tokens": 1542,
+          "latency_ms": 17461.836900009075,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 3,
+      "case": "replay-scanner-02-indicators",
+      "cohort": "sensor-identities",
+      "config": "minus-verifier",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.208"
+        ]
+      ],
+      "input_sha256": "78637f866e010671147f7bb95e6744bbd57c66723ec74aaf644c08b37e7030c4",
+      "call_id": "65e54998-e13f-41d3-9fb2-9ffbaa6111e7"
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 3,
+      "case": "replay-scanner-02-indicators",
+      "cohort": "sensor-identities",
+      "config": "vigia",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.208"
+        ]
+      ],
+      "input_sha256": "78637f866e010671147f7bb95e6744bbd57c66723ec74aaf644c08b37e7030c4",
+      "call_id": "65e54998-e13f-41d3-9fb2-9ffbaa6111e7",
+      "calls": [
+        {
+          "call_id": "65e54998-e13f-41d3-9fb2-9ffbaa6111e7",
+          "ts": "2026-12-09T20:20:19.028155Z",
+          "role": "extractor",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 3,
+          "temperature": 0.0,
+          "max_tokens": 8000,
+          "schema_name": "Extraction",
+          "schema_sha256": "1c6027925b61944f8ad6238932583cdf370025077dc212dd7a8208d930c787a7",
+          "prompt_sha256": "74e05bf05ef336062f52f924e6bf3e9051d02e018d5331cb945ec98cef5ab487",
+          "prompt_tokens": 160,
+          "completion_tokens": 1574,
+          "latency_ms": 18749.015000008512,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 3,
+      "case": "replay-sqli-00-indicators",
+      "cohort": "sensor-identities",
+      "config": "minus-verifier",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.70"
+        ]
+      ],
+      "input_sha256": "9e65bfbab216f03c5bc71c95e00bd117637ac8c1dc5af9ba77264afcd91b76dd",
+      "call_id": "187ae96f-15a3-43fa-b376-d8afe01531c8"
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 3,
+      "case": "replay-sqli-00-indicators",
+      "cohort": "sensor-identities",
+      "config": "vigia",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.70"
+        ]
+      ],
+      "input_sha256": "9e65bfbab216f03c5bc71c95e00bd117637ac8c1dc5af9ba77264afcd91b76dd",
+      "call_id": "187ae96f-15a3-43fa-b376-d8afe01531c8",
+      "calls": [
+        {
+          "call_id": "187ae96f-15a3-43fa-b376-d8afe01531c8",
+          "ts": "2026-12-09T20:20:35.784122Z",
+          "role": "extractor",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 3,
+          "temperature": 0.0,
+          "max_tokens": 8000,
+          "schema_name": "Extraction",
+          "schema_sha256": "1c6027925b61944f8ad6238932583cdf370025077dc212dd7a8208d930c787a7",
+          "prompt_sha256": "28069cfad5aa6ec967eafb0d007dbf26c718d868bee9a321317774fe04aa8dbf",
+          "prompt_tokens": 155,
+          "completion_tokens": 1542,
+          "latency_ms": 16694.412500000908,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 3,
+      "case": "replay-sweep-01-indicators",
+      "cohort": "sensor-identities",
+      "config": "minus-verifier",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.22"
+        ],
+        [
+          "ipv4",
+          "192.0.2.9"
+        ]
+      ],
+      "input_sha256": "c8a0560ea95bfaf14a2dfb4f47b720f81e6b1ae214077ede2a6fc21d4d6ca8d7",
+      "call_id": "c22ea14f-6316-486a-bf81-cf16f28eab90"
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 3,
+      "case": "replay-sweep-01-indicators",
+      "cohort": "sensor-identities",
+      "config": "vigia",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.22"
+        ],
+        [
+          "ipv4",
+          "192.0.2.9"
+        ]
+      ],
+      "input_sha256": "c8a0560ea95bfaf14a2dfb4f47b720f81e6b1ae214077ede2a6fc21d4d6ca8d7",
+      "call_id": "c22ea14f-6316-486a-bf81-cf16f28eab90",
+      "calls": [
+        {
+          "call_id": "c22ea14f-6316-486a-bf81-cf16f28eab90",
+          "ts": "2026-12-09T20:20:54.447945Z",
+          "role": "extractor",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 3,
+          "temperature": 0.0,
+          "max_tokens": 8000,
+          "schema_name": "Extraction",
+          "schema_sha256": "1c6027925b61944f8ad6238932583cdf370025077dc212dd7a8208d930c787a7",
+          "prompt_sha256": "434e4ffc8be8ea62fd793a472c9836673eb2e678426cc1fb512b6de42d62309e",
+          "prompt_tokens": 154,
+          "completion_tokens": 1510,
+          "latency_ms": 18625.379199991585,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 4,
+      "case": "replay-sweep-01-indicators",
+      "cohort": "sensor-identities",
+      "config": "minus-verifier",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.22"
+        ],
+        [
+          "ipv4",
+          "192.0.2.11"
+        ]
+      ],
+      "input_sha256": "a2463440255a069d45a2065a036a8d4acc3cb82f23c22865a0e526d4e382406a",
+      "call_id": "ebf8876b-263d-4636-944e-6605fa69f62c"
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 4,
+      "case": "replay-sweep-01-indicators",
+      "cohort": "sensor-identities",
+      "config": "vigia",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.22"
+        ],
+        [
+          "ipv4",
+          "192.0.2.11"
+        ]
+      ],
+      "input_sha256": "a2463440255a069d45a2065a036a8d4acc3cb82f23c22865a0e526d4e382406a",
+      "call_id": "ebf8876b-263d-4636-944e-6605fa69f62c",
+      "calls": [
+        {
+          "call_id": "ebf8876b-263d-4636-944e-6605fa69f62c",
+          "ts": "2026-12-09T20:21:21.663363Z",
+          "role": "extractor",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 4,
+          "temperature": 0.0,
+          "max_tokens": 8000,
+          "schema_name": "Extraction",
+          "schema_sha256": "1c6027925b61944f8ad6238932583cdf370025077dc212dd7a8208d930c787a7",
+          "prompt_sha256": "9b44e66986d622cbf0876f8dbc96b3c6faed08d3e2a11bde1190789aa9ba801d",
+          "prompt_tokens": 155,
+          "completion_tokens": 1542,
+          "latency_ms": 25554.432300006738,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 4,
+      "case": "replay-scanner-02-indicators",
+      "cohort": "sensor-identities",
+      "config": "minus-verifier",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.229"
+        ]
+      ],
+      "input_sha256": "b58a52fea72e25c818c62dff4eb5948c1e5e6fbc27d61af2b9689ddc5377bbcb",
+      "call_id": "3d254e83-606e-499b-a70f-d3ff52cd7c49"
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 4,
+      "case": "replay-scanner-02-indicators",
+      "cohort": "sensor-identities",
+      "config": "vigia",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.229"
+        ]
+      ],
+      "input_sha256": "b58a52fea72e25c818c62dff4eb5948c1e5e6fbc27d61af2b9689ddc5377bbcb",
+      "call_id": "3d254e83-606e-499b-a70f-d3ff52cd7c49",
+      "calls": [
+        {
+          "call_id": "3d254e83-606e-499b-a70f-d3ff52cd7c49",
+          "ts": "2026-12-09T20:22:13.709148Z",
+          "role": "extractor",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 4,
+          "temperature": 0.0,
+          "max_tokens": 8000,
+          "schema_name": "Extraction",
+          "schema_sha256": "1c6027925b61944f8ad6238932583cdf370025077dc212dd7a8208d930c787a7",
+          "prompt_sha256": "eb84a1de1dfb7dbd4a8460ed5b81819655fc95fedc3c9744d44322e81b1d2812",
+          "prompt_tokens": 160,
+          "completion_tokens": 1574,
+          "latency_ms": 51085.337500000605,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 4,
+      "case": "replay-sqli-00-indicators",
+      "cohort": "sensor-identities",
+      "config": "minus-verifier",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.46"
+        ]
+      ],
+      "input_sha256": "a589c03d69eb0cb49c3fb273c9dd6afa7d6f5377c8b313af720848b66b4ed6b5",
+      "call_id": "70acc442-5291-4ea6-b8d0-dff9a79ea870"
+    },
+    {
+      "rq": "rq4",
+      "dataset": "D4",
+      "seed": 4,
+      "case": "replay-sqli-00-indicators",
+      "cohort": "sensor-identities",
+      "config": "vigia",
+      "claims": 2,
+      "supported_claims": 2,
+      "unsupported": [],
+      "missing": [],
+      "expected": [
+        [
+          "ipv4",
+          "172.30.20.23"
+        ],
+        [
+          "ipv4",
+          "192.0.2.46"
+        ]
+      ],
+      "input_sha256": "a589c03d69eb0cb49c3fb273c9dd6afa7d6f5377c8b313af720848b66b4ed6b5",
+      "call_id": "70acc442-5291-4ea6-b8d0-dff9a79ea870",
+      "calls": [
+        {
+          "call_id": "70acc442-5291-4ea6-b8d0-dff9a79ea870",
+          "ts": "2026-12-09T20:22:52.436647Z",
+          "role": "extractor",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 4,
+          "temperature": 0.0,
+          "max_tokens": 8000,
+          "schema_name": "Extraction",
+          "schema_sha256": "1c6027925b61944f8ad6238932583cdf370025077dc212dd7a8208d930c787a7",
+          "prompt_sha256": "7a6120c0c8caec5a310da2364d95f1292af61d60106bc9c4b1c7b31f5814a66e",
+          "prompt_tokens": 155,
+          "completion_tokens": 1542,
+          "latency_ms": 36290.967900000396,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    }
+  ]
+}

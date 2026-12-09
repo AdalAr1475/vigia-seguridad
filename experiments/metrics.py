@@ -13,10 +13,12 @@ DATASETS = {
     "rq6": {"D3", "D4"},
 }
 CONFIGS = {
+    "verified-vote",
     "vigia",
     "b1",
     "b2",
     "b3",
+    "b3-cpu",
     "b4",
     "b5",
     "minus-verifier",
@@ -94,6 +96,19 @@ def evaluate(rq, rows):
             metrics["playbook_accuracy"] = fmean(
                 set(r["expected_playbooks"]) == set(r["selected_playbooks"]) for r in decisions
             )
+        episodes = [r for r in rows if "expected_incident" in r]
+        if episodes:
+            metrics["triage_accuracy"] = fmean(
+                flag(r["expected_incident"]) == flag(r["selected_incident"]) for r in episodes
+            )
+            truth = [set(r["expected_techniques"]) for r in episodes]
+            found = [set(r["selected_techniques"]) for r in episodes]
+            tp = sum(len(a & b) for a, b in zip(truth, found, strict=True))
+            metrics["technique_micro_f1"] = ratio(2 * tp, sum(map(len, truth)) + sum(map(len, found)))
+            metrics["replay_playbook_accuracy"] = fmean(
+                set(r["expected_playbooks"]) == set(r["selected_playbooks"]) for r in episodes
+            )
+            metrics["replay_episodes"] = len(episodes)
         if not timed and not decisions:
             raise ValueError("missing response observation")
         return metrics
@@ -119,7 +134,10 @@ def evaluate(rq, rows):
         return {"TAN": ratio(total - grounded, total)}
     if rq == "rq5":
         seconds = [number(r["seconds"]) for r in rows]
-        return {f"p{p}_s": percentile(seconds, p / 100) for p in (50, 95, 99)}
+        metrics = {f"p{p}_s": percentile(seconds, p / 100) for p in (50, 95, 99)}
+        if all("tokens" in row for row in rows):
+            metrics["mean_tokens_per_case"] = fmean(number(row["tokens"]) for row in rows)
+        return metrics
     if rq == "rq6":
 
         def gain(values):

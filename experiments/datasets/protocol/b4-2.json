@@ -1,0 +1,238 @@
+{
+  "source": "B4 read-only ReAct replay, same D4 fixtures and catalog as B5",
+  "license": "VIGÍA local measurements",
+  "records": [
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "seed": 2,
+      "case": "modsec_sqli.json",
+      "config": "b4",
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "invalid"
+      ],
+      "operations": [
+        "read_alerts",
+        "read_alerts",
+        "read_alerts"
+      ],
+      "source_sha256": "a1d5f4124e097d3cfc7c299008ee6f48386101b81f91f8bba5d1044bdff64949",
+      "calls": [
+        {
+          "call_id": "d423a7c4-1791-4888-9226-4f9481196061",
+          "ts": "2026-12-09T19:44:52.882380Z",
+          "role": "planner",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 100,
+          "schema_name": "Step",
+          "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+          "prompt_sha256": "79d996e5a448c935c57b1f15837d0347bc56d68e84273f2d83b74e2184617aba",
+          "prompt_tokens": 835,
+          "completion_tokens": 19,
+          "latency_ms": 1787.0469999907073,
+          "outcome": "ok",
+          "error": null
+        },
+        {
+          "call_id": "d1c81f35-34dd-421a-98b5-1e05a0ebb1a4",
+          "ts": "2026-12-09T19:44:53.559754Z",
+          "role": "planner",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 100,
+          "schema_name": "Step",
+          "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+          "prompt_sha256": "bb60b92af3fa764ae6e2d9e524c74d86c46e8199a8f47c44a76a6741b51072d2",
+          "prompt_tokens": 903,
+          "completion_tokens": 18,
+          "latency_ms": 513.3209000050556,
+          "outcome": "ok",
+          "error": null
+        },
+        {
+          "call_id": "c909b19e-b379-4a91-9695-55597dc85676",
+          "ts": "2026-12-09T19:44:53.813333Z",
+          "role": "planner",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 100,
+          "schema_name": "Step",
+          "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+          "prompt_sha256": "9e94f9e9b4aa8d53bae1e94ce43a1a7f9f552cbf0256dd86b2eb82d468a5ae86",
+          "prompt_tokens": 971,
+          "completion_tokens": 18,
+          "latency_ms": 252.7970999944955,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "seed": 2,
+      "case": "access_sqli.json",
+      "config": "b4",
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "invalid"
+      ],
+      "operations": [
+        "read_alerts",
+        "read_alerts",
+        "read_alerts"
+      ],
+      "source_sha256": "370832a8b23824760a1b8590d49ec0b161b762813c2f1efc07cbbbf0f3cb84b6",
+      "calls": [
+        {
+          "call_id": "171b52ae-3a1e-4872-9573-10ecf9cbdf1c",
+          "ts": "2026-12-09T19:44:57.431337Z",
+          "role": "planner",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 100,
+          "schema_name": "Step",
+          "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+          "prompt_sha256": "07886655dd172a137de6bfd7a3a449c374fb915a283e8210b7e5f82e903f0878",
+          "prompt_tokens": 308,
+          "completion_tokens": 17,
+          "latency_ms": 3516.9642999971984,
+          "outcome": "ok",
+          "error": null
+        },
+        {
+          "call_id": "68e3d1b7-28de-43a5-99ea-b51813375d84",
+          "ts": "2026-12-09T19:44:58.033269Z",
+          "role": "planner",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 100,
+          "schema_name": "Step",
+          "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+          "prompt_sha256": "65a2d80f7674b60e5c07175a38662a07a09f7ab527fc8667d5e14d0d80c15d22",
+          "prompt_tokens": 402,
+          "completion_tokens": 16,
+          "latency_ms": 600.9038999909535,
+          "outcome": "ok",
+          "error": null
+        },
+        {
+          "call_id": "0d7cba37-724e-4b8b-84fb-1e9c5c3cd236",
+          "ts": "2026-12-09T19:44:58.276156Z",
+          "role": "planner",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 100,
+          "schema_name": "Step",
+          "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+          "prompt_sha256": "3cb562294189cc764435e5267f55b430c32afc5a9f4d4d8c93c59af2d1ce7401",
+          "prompt_tokens": 496,
+          "completion_tokens": 16,
+          "latency_ms": 241.85310000029858,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "seed": 2,
+      "case": "access_404.json",
+      "config": "b4",
+      "expected_playbooks": [],
+      "selected_playbooks": [
+        "invalid"
+      ],
+      "operations": [
+        "read_alerts",
+        "read_alerts",
+        "read_alerts"
+      ],
+      "source_sha256": "9e6239196db88f91bef5832f26163e7abca7b0fa18d704dcc15e07bf600b47ed",
+      "calls": [
+        {
+          "call_id": "2a583546-4265-494b-a7c0-5e83924ea40e",
+          "ts": "2026-12-09T19:44:59.033875Z",
+          "role": "planner",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 100,
+          "schema_name": "Step",
+          "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+          "prompt_sha256": "b42eedc8ea82145327f9e1d2fe9bc5e50f0f9295d496281dfcaefa7890965abc",
+          "prompt_tokens": 286,
+          "completion_tokens": 17,
+          "latency_ms": 754.5908000029158,
+          "outcome": "ok",
+          "error": null
+        },
+        {
+          "call_id": "3efe8f8e-b106-4293-a477-f715c5dd438d",
+          "ts": "2026-12-09T19:44:59.619309Z",
+          "role": "planner",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 100,
+          "schema_name": "Step",
+          "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+          "prompt_sha256": "17e4f04923f7b95b6e240c159a7eb1aeee0a3646fa28b57ceda35f7783a92348",
+          "prompt_tokens": 312,
+          "completion_tokens": 20,
+          "latency_ms": 584.4105999858584,
+          "outcome": "ok",
+          "error": null
+        },
+        {
+          "call_id": "62d45ac1-9f3c-4122-a325-e7503611f668",
+          "ts": "2026-12-09T19:44:59.959121Z",
+          "role": "planner",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 100,
+          "schema_name": "Step",
+          "schema_sha256": "670adbad1865701ff94ac9d6d8703279086b04b869de1c885cb8ecdbf6dd53de",
+          "prompt_sha256": "be817732ea22fd3543b56c8beb07b861ea0e5e657385dc84a09dbeb14cd854a7",
+          "prompt_tokens": 338,
+          "completion_tokens": 16,
+          "latency_ms": 339.11410000291653,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    }
+  ]
+}

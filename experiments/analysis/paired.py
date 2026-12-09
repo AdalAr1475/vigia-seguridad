@@ -46,9 +46,20 @@ def cliff(left, right):
 
 def comparisons(groups):
     reports = []
-    for (rq, config, seed, dataset), rows in sorted(groups.items()):
-        reference_config = {"b3": "b1", "b4": "b5"}.get(config, "vigia")
-        control = groups.get((rq, reference_config, seed, dataset))
+    controls = {
+        "b3-cpu": ("b3",),
+        "b2": ("vigia", "b1"),
+        "b3": ("vigia", "b1", "b2"),
+        "b4": ("vigia", "b5"),
+        "minus-voting": ("vigia", "verified-vote"),
+        "minus-verifier": ("vigia", "verified-vote"),
+    }
+    pairs = (
+        (key, rows, reference) for key, rows in sorted(groups.items()) for reference in controls.get(key[1], ("vigia",))
+    )
+    for key, rows, reference_config in pairs:
+        rq, config, seed, dataset, *cohort = key
+        control = groups.get((rq, reference_config, seed, dataset, *cohort))
         if config == "vigia" or not control or rq not in ("rq1", "rq2", "rq5"):
             continue
         reference = {r["case"]: r for r in control}
@@ -63,6 +74,12 @@ def comparisons(groups):
         elif rq == "rq2" and all(
             "expected_playbooks" in r and "expected_playbooks" in reference[r["case"]] for r in rows
         ):
+            for r in rows:
+                other = reference[r["case"]]
+                left = r.get("source_sha256", r.get("input_sha256"))
+                right = other.get("source_sha256", other.get("input_sha256"))
+                if left != right:
+                    raise ValueError("paired sensor inputs disagree")
             if any(set(r["expected_playbooks"]) != set(reference[r["case"]]["expected_playbooks"]) for r in rows):
                 raise ValueError("paired playbook labels disagree")
             x = [set(r["selected_playbooks"]) == set(r["expected_playbooks"]) for r in rows]
@@ -80,6 +97,7 @@ def comparisons(groups):
                 "config": config,
                 "reference": reference_config,
                 "dataset": dataset,
+                "cohort": cohort[0] if cohort else "default",
                 "seed": seed,
                 "n": len(rows),
                 "test": method,

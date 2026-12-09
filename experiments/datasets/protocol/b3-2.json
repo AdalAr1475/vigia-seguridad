@@ -1,0 +1,695 @@
+{
+  "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+  "license": "Original corpus licenses; derived local measurements",
+  "model": "vigia-f6-qwen:0.6b",
+  "strategy": "dated BM25 top 3",
+  "shards": [
+    "2e25e84e85e1560d41acacbfc7eb359349f5417bc9bf31318cdf0c4aafccb7d1",
+    "3a4251f39955f95c232b4aea98daa59bbe0c7b5e27c9189c1b09f64b960a35d7",
+    "55488d569ac978ea077be643233355f43458d636d04ad3ae1cb973895b02a3ac"
+  ],
+  "validation": {
+    "D1": [
+      [
+        "211915",
+        "453265"
+      ],
+      [
+        "206043",
+        "376678"
+      ],
+      [
+        "204195",
+        "355014"
+      ],
+      [
+        "214336",
+        "477803"
+      ],
+      [
+        "198169",
+        "270119"
+      ],
+      [
+        "211699",
+        "450812"
+      ],
+      [
+        "199778",
+        "292609"
+      ],
+      [
+        "209931",
+        "424522"
+      ],
+      [
+        "210520",
+        "436990"
+      ],
+      [
+        "216202",
+        "500663"
+      ],
+      [
+        "216726",
+        "505463"
+      ],
+      [
+        "216126",
+        "500044"
+      ],
+      [
+        "216938",
+        "511472"
+      ],
+      [
+        "202081",
+        "328807"
+      ],
+      [
+        "211567",
+        "449321"
+      ],
+      [
+        "196894",
+        "247755"
+      ],
+      [
+        "195308",
+        "224277"
+      ],
+      [
+        "211506",
+        "448912"
+      ],
+      [
+        "199712",
+        "291761"
+      ],
+      [
+        "198452",
+        "274865"
+      ],
+      [
+        "197826",
+        "264715"
+      ],
+      [
+        "201382",
+        "318781"
+      ],
+      [
+        "211877",
+        "453109"
+      ],
+      [
+        "204830",
+        "366223"
+      ],
+      [
+        "207780",
+        "401034"
+      ],
+      [
+        "211773",
+        "451731"
+      ],
+      [
+        "204032",
+        "349528"
+      ],
+      [
+        "195629",
+        "229337"
+      ],
+      [
+        "204351",
+        "357668"
+      ],
+      [
+        "195028",
+        "220168"
+      ],
+      [
+        "210570",
+        "437671"
+      ],
+      [
+        "214124",
+        "475987"
+      ],
+      [
+        "204036",
+        "349888"
+      ],
+      [
+        "195095",
+        "221678"
+      ],
+      [
+        "197499",
+        "259515"
+      ],
+      [
+        "195670",
+        "230394"
+      ],
+      [
+        "195331",
+        "224570"
+      ],
+      [
+        "202276",
+        "332375"
+      ],
+      [
+        "195720",
+        "231710"
+      ],
+      [
+        "200934",
+        "313134"
+      ],
+      [
+        "197111",
+        "252437"
+      ],
+      [
+        "212414",
+        "459107"
+      ],
+      [
+        "211700",
+        "450830"
+      ],
+      [
+        "206588",
+        "383316"
+      ],
+      [
+        "194994",
+        "218852"
+      ],
+      [
+        "202082",
+        "328836"
+      ],
+      [
+        "215374",
+        "488919"
+      ],
+      [
+        "207990",
+        "404192"
+      ],
+      [
+        "197057",
+        "250692"
+      ],
+      [
+        "195237",
+        "223089"
+      ],
+      [
+        "195231",
+        "222739"
+      ],
+      [
+        "198692",
+        "281119"
+      ],
+      [
+        "199952",
+        "295887"
+      ],
+      [
+        "208505",
+        "411896"
+      ],
+      [
+        "196889",
+        "247337"
+      ],
+      [
+        "201451",
+        "319422"
+      ],
+      [
+        "197748",
+        "263382"
+      ],
+      [
+        "215188",
+        "484732"
+      ],
+      [
+        "216027",
+        "498918"
+      ],
+      [
+        "216861",
+        "507778"
+      ],
+      [
+        "195069",
+        "221079"
+      ],
+      [
+        "207520",
+        "398518"
+      ],
+      [
+        "195083",
+        "221428"
+      ],
+      [
+        "196578",
+        "240276"
+      ],
+      [
+        "210278",
+        "432247"
+      ],
+      [
+        "204412",
+        "359206"
+      ],
+      [
+        "215103",
+        "483469"
+      ],
+      [
+        "206942",
+        "389676"
+      ],
+      [
+        "202888",
+        "343175"
+      ],
+      [
+        "216767",
+        "505654"
+      ],
+      [
+        "196587",
+        "240595"
+      ],
+      [
+        "207755",
+        "400779"
+      ],
+      [
+        "198556",
+        "276993"
+      ],
+      [
+        "216945",
+        "512825"
+      ],
+      [
+        "204544",
+        "361755"
+      ],
+      [
+        "195388",
+        "225062"
+      ],
+      [
+        "214160",
+        "476103"
+      ],
+      [
+        "211136",
+        "446416"
+      ],
+      [
+        "196316",
+        "238322"
+      ]
+    ],
+    "D2": [
+      [
+        "522-8"
+      ],
+      [
+        "190-4"
+      ],
+      [
+        "843-4"
+      ],
+      [
+        "22-2"
+      ],
+      [
+        "369-6"
+      ],
+      [
+        "134-9"
+      ],
+      [
+        "401-9"
+      ],
+      [
+        "22-8"
+      ],
+      [
+        "798-2"
+      ],
+      [
+        "835-4"
+      ],
+      [
+        "362-10"
+      ],
+      [
+        "617-2"
+      ],
+      [
+        "674-8"
+      ],
+      [
+        "416-2"
+      ],
+      [
+        "134-2"
+      ],
+      [
+        "522-3"
+      ],
+      [
+        "125-6"
+      ],
+      [
+        "415-6"
+      ],
+      [
+        "822-4"
+      ],
+      [
+        "798-9"
+      ],
+      [
+        "617-7"
+      ],
+      [
+        "369-8"
+      ],
+      [
+        "798-6"
+      ],
+      [
+        "362-8"
+      ],
+      [
+        "617-4"
+      ],
+      [
+        "761-7"
+      ],
+      [
+        "822-1"
+      ],
+      [
+        "835-6"
+      ],
+      [
+        "822-5"
+      ],
+      [
+        "89-3"
+      ],
+      [
+        "416-8"
+      ],
+      [
+        "770-5"
+      ],
+      [
+        "190-10"
+      ],
+      [
+        "674-1"
+      ],
+      [
+        "770-9"
+      ],
+      [
+        "770-3"
+      ],
+      [
+        "190-5"
+      ],
+      [
+        "822-3"
+      ],
+      [
+        "190-9"
+      ],
+      [
+        "401-6"
+      ],
+      [
+        "253-2"
+      ],
+      [
+        "415-5"
+      ],
+      [
+        "415-3"
+      ],
+      [
+        "134-4"
+      ],
+      [
+        "327-9"
+      ],
+      [
+        "416-6"
+      ],
+      [
+        "89-7"
+      ],
+      [
+        "476-9"
+      ],
+      [
+        "22-6"
+      ],
+      [
+        "476-3"
+      ]
+    ],
+    "D3": [
+      [
+        "VA-10-vulnerable",
+        "VA-10-fixed"
+      ],
+      [
+        "VA-16-vulnerable",
+        "VA-16-fixed"
+      ],
+      [
+        "VA-11-vulnerable",
+        "VA-11-fixed"
+      ],
+      [
+        "VA-26-vulnerable",
+        "VA-26-fixed"
+      ],
+      [
+        "VA-28-vulnerable",
+        "VA-28-fixed"
+      ],
+      [
+        "VA-17-vulnerable",
+        "VA-17-fixed"
+      ]
+    ]
+  },
+  "records": [
+    {
+      "case": "208107",
+      "dataset": "D1",
+      "rq": "rq1",
+      "config": "b3",
+      "seed": 2,
+      "label": true,
+      "prediction": true,
+      "cutoff": "2020-01-01",
+      "retrieved": [
+        "ec65c42052d95d2c23d1d837136d1cf1d9ecef9e",
+        "e89086e09a38cc6713bcd4b9c29abf92cf393936",
+        "65d64a5b60a4a3883f2cd799d92c6091d8854f23"
+      ],
+      "calls": [
+        {
+          "call_id": "1e3089af-f4a3-47ba-af9c-58ab33c9cd29",
+          "ts": "2026-12-09T19:44:39.885974Z",
+          "role": "adjudicator",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 96,
+          "schema_name": "Classification",
+          "schema_sha256": "f65a7d2ca0963c5ba354ae2d3a03735b0ce3cc641ff9c2e17d2791e49418336f",
+          "prompt_sha256": "79002db625977728aeb19dc61cd37936dfb7e4bb08207e2faa8033559b8d681b",
+          "prompt_tokens": 930,
+          "completion_tokens": 15,
+          "latency_ms": 1551.2126999965403,
+          "outcome": "ok",
+          "error": null
+        }
+      ],
+      "pair": "431a422360faa9eda884f7e8e2eb4d85659e216b5749bfdea224c5ebcbe9fb22"
+    },
+    {
+      "case": "405333",
+      "dataset": "D1",
+      "rq": "rq1",
+      "config": "b3",
+      "seed": 2,
+      "label": false,
+      "prediction": true,
+      "cutoff": "2020-01-01",
+      "retrieved": [
+        "ec65c42052d95d2c23d1d837136d1cf1d9ecef9e",
+        "e89086e09a38cc6713bcd4b9c29abf92cf393936",
+        "65d64a5b60a4a3883f2cd799d92c6091d8854f23"
+      ],
+      "calls": [
+        {
+          "call_id": "ae80b10b-38e4-47a8-ad5a-0518fda0b3e4",
+          "ts": "2026-12-09T19:44:40.704978Z",
+          "role": "adjudicator",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 96,
+          "schema_name": "Classification",
+          "schema_sha256": "f65a7d2ca0963c5ba354ae2d3a03735b0ce3cc641ff9c2e17d2791e49418336f",
+          "prompt_sha256": "01f00ee258ca7016a50e743335163f5d7b28e2d16bc3760a7780c15c6c5db318",
+          "prompt_tokens": 956,
+          "completion_tokens": 15,
+          "latency_ms": 790.339800005313,
+          "outcome": "ok",
+          "error": null
+        }
+      ],
+      "pair": "431a422360faa9eda884f7e8e2eb4d85659e216b5749bfdea224c5ebcbe9fb22"
+    },
+    {
+      "case": "327-6",
+      "dataset": "D2",
+      "rq": "rq1",
+      "config": "b3",
+      "seed": 2,
+      "label": true,
+      "prediction": true,
+      "cutoff": "2020-01-01",
+      "retrieved": [
+        "70feee0e1ef331b22cc51f383d532a0d043fbdcc",
+        "23567fd052a9abb6d67fe8e7a9ccdd9800a540f2",
+        "ec65c42052d95d2c23d1d837136d1cf1d9ecef9e"
+      ],
+      "calls": [
+        {
+          "call_id": "b283fa1c-22fc-4873-b7ea-f8ba26ea4e38",
+          "ts": "2026-12-09T19:44:43.350110Z",
+          "role": "adjudicator",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 96,
+          "schema_name": "Classification",
+          "schema_sha256": "f65a7d2ca0963c5ba354ae2d3a03735b0ce3cc641ff9c2e17d2791e49418336f",
+          "prompt_sha256": "54d5f63b07c25e78dbc7efdd44bcfefa7403a36710c74a8ffd3e3f08fe1950ae",
+          "prompt_tokens": 1872,
+          "completion_tokens": 21,
+          "latency_ms": 2604.711599997245,
+          "outcome": "ok",
+          "error": null
+        }
+      ]
+    },
+    {
+      "case": "VA-03-vulnerable",
+      "dataset": "D3",
+      "rq": "rq1",
+      "config": "b3",
+      "seed": 2,
+      "label": true,
+      "prediction": true,
+      "cutoff": "2020-01-01",
+      "retrieved": [
+        "b8e7fecccc7dc8edcabb4704656a7abe6352c08f",
+        "e59c562b3f6894f84c715772c4b116d7b5c01348",
+        "527cbd4a104cb93bf3994b3dd3619a6299a78b13"
+      ],
+      "calls": [
+        {
+          "call_id": "362ff746-7bbf-4484-b4fc-3a88e49c4b0f",
+          "ts": "2026-12-09T19:44:46.202794Z",
+          "role": "adjudicator",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 96,
+          "schema_name": "Classification",
+          "schema_sha256": "f65a7d2ca0963c5ba354ae2d3a03735b0ce3cc641ff9c2e17d2791e49418336f",
+          "prompt_sha256": "6d0f36d48fc48857317ffb48508f31a04aacecbce0a90cba106319a3d68b32bb",
+          "prompt_tokens": 585,
+          "completion_tokens": 19,
+          "latency_ms": 2814.300900005037,
+          "outcome": "ok",
+          "error": null
+        }
+      ],
+      "pair": "416b374cfa04ba113f3ccc9511c25ebab8d95b84bdd73fb9b2bb64d8566c4df6"
+    },
+    {
+      "case": "VA-03-fixed",
+      "dataset": "D3",
+      "rq": "rq1",
+      "config": "b3",
+      "seed": 2,
+      "label": false,
+      "prediction": true,
+      "cutoff": "2020-01-01",
+      "retrieved": [
+        "b8e7fecccc7dc8edcabb4704656a7abe6352c08f",
+        "e59c562b3f6894f84c715772c4b116d7b5c01348",
+        "527cbd4a104cb93bf3994b3dd3619a6299a78b13"
+      ],
+      "calls": [
+        {
+          "call_id": "335af057-efcd-46dd-a25e-e3fda89371c5",
+          "ts": "2026-12-09T19:44:47.039375Z",
+          "role": "adjudicator",
+          "backend": "llama.cpp-b13107-vulkan",
+          "model": "vigia-f6-qwen:0.6b",
+          "model_digest": "7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa",
+          "seed": 2,
+          "temperature": 0.0,
+          "max_tokens": 96,
+          "schema_name": "Classification",
+          "schema_sha256": "f65a7d2ca0963c5ba354ae2d3a03735b0ce3cc641ff9c2e17d2791e49418336f",
+          "prompt_sha256": "543f1b0c684b32d3989791ca9aab96e8bbf1a44eded6aecef3caac424f256f07",
+          "prompt_tokens": 572,
+          "completion_tokens": 16,
+          "latency_ms": 808.2204999955138,
+          "outcome": "ok",
+          "error": null
+        }
+      ],
+      "pair": "416b374cfa04ba113f3ccc9511c25ebab8d95b84bdd73fb9b2bb64d8566c4df6"
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "rq": "rq5",
+  "config": "b2",
+  "seed": 2,
+  "datasets": {
+    "D1": {
+      "records": [
+        {
+          "case": "208107",
+          "seed": 2,
+          "config": "b2",
+          "dataset": "D1",
+          "rq": "rq5",
+          "cohort": "default",
+          "seconds": 1.4622152999945683,
+          "tokens": 526,
+          "attempts": 1,
+          "backend": "llama.cpp-b13107-vulkan"
+        },
+        {
+          "case": "405333",
+          "seed": 2,
+          "config": "b2",
+          "dataset": "D1",
+          "rq": "rq5",
+          "cohort": "default",
+          "seconds": 2.559750600004918,
+          "tokens": 554,
+          "attempts": 1,
+          "backend": "llama.cpp-b13107-vulkan"
+        }
+      ],
+      "metrics": {
+        "p50_s": 2.010982949999743,
+        "p95_s": 2.5048738350044006,
+        "p99_s": 2.5487752470048144
+      }
+    },
+    "D2": {
+      "records": [
+        {
+          "case": "327-6",
+          "seed": 2,
+          "config": "b2",
+          "dataset": "D2",
+          "rq": "rq5",
+          "cohort": "default",
+          "seconds": 2.529907899996033,
+          "tokens": 1018,
+          "attempts": 1,
+          "backend": "llama.cpp-b13107-vulkan"
+        }
+      ],
+      "metrics": {
+        "p50_s": 2.529907899996033,
+        "p95_s": 2.529907899996033,
+        "p99_s": 2.529907899996033
+      }
+    },
+    "D3": {
+      "records": [
+        {
+          "case": "VA-03-fixed",
+          "seed": 2,
+          "config": "b2",
+          "dataset": "D3",
+          "rq": "rq5",
+          "cohort": "default",
+          "seconds": 6.534061300000758,
+          "tokens": 128,
+          "attempts": 1,
+          "backend": "llama.cpp-b13107-vulkan"
+        },
+        {
+          "case": "VA-03-vulnerable",
+          "seed": 2,
+          "config": "b2",
+          "dataset": "D3",
+          "rq": "rq5",
+          "cohort": "default",
+          "seconds": 9.037218799989205,
+          "tokens": 142,
+          "attempts": 1,
+          "backend": "llama.cpp-b13107-vulkan"
+        }
+      ],
+      "metrics": {
+        "p50_s": 7.785640049994981,
+        "p95_s": 8.912060924989783,
+        "p99_s": 9.01218722498932
+      }
+    }
+  },
+  "inputs": [
+    {
+      "source": "Serie F3 D4-01, docs/PROGRESS.md, tabla «Resultado de D4-01» (3 repeticiones). Inicio: alerts.ingested_at. Fin: bloqueo comprobado por el broker. Milisegundos convertidos a segundos.",
+      "license": "Mediciones locales del proyecto VIGÍA",
+      "sha256": "e48df6a6fe5f294c411303af61a403c2cd02e1e1f57eab16a0eda9d343986af5"
+    },
+    {
+      "source": "Cotejo manual documentado en docs/PROGRESS.md, F3, incidente 12a555a2-7d8e-4e08-b6bd-7a7729c9ee26 y llamada de extracción 2da80866-3c59-4a3e-aae2-4d401c10d1f1 (qwen3:0.6b). Se evalúan juntas las dos afirmaciones de identidad del mismo informe.",
+      "license": "Mediciones locales del proyecto VIGÍA",
+      "sha256": "51286d7277f5b389eb08310651292b27aa324fe48ccf79823cd2f25aed2f0cb2"
+    },
+    {
+      "source": "D4 sintético del cierre F5 (docs/PROGRESS.md). Consulta del GCS 2026-12-09: incidentes de los activos sembrado y de control. La ablación recalcula la ec. (3) con el término de hallazgos igual a cero; confianza 0.8 y criticidad 0.5 en ambos casos.",
+      "license": "Mediciones locales del proyecto VIGÍA",
+      "sha256": "691d4d87489f50626b6c8444f1b7fe6e86df79dd8e3cd06190f705690d666206"
+    },
+    {
+      "source": "D4-01 recorded sensor controls, tests/fixtures/sensors and config/fastpath_map.yaml",
+      "license": "VIGÍA local measurements",
+      "sha256": "f88d72160f8faeb921d3ce38b675415e790d844b8e7290897f95ef517772a93c"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "1ab5cd122ef48f3f9748e49791d707830a2f1e20750b3b332f2114ca0ec5c682"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "f6b4fc413fe5a3bcbb46a206a533f3c6446d36d0acaa7ca441ae0a676e686e0d"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "7c01e6eb3262d20fee8ff16a7641369977e478a6646197b19d8a113b6d583423"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "a307b57b9b6b23823dc11c212df76a6160983a534ba8e248ee0f309340f7d2af"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "df857636e5e8b0eb2d6d56f7125a6f9defebd53474008dea2c56fce047d1fa66"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "d9d6a80098989ea0c008093055b6a64f880901a00f5b9e6be66997b5636617dd"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "b24e0dbb001cd7b3289f90a8326a183d26d168193db42c86ced25e9d056e362b"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "35e521ef7e5b113fce3cb5ad7150b0c5cf27c5aba36291b7ed0227ed99e8e937"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "32f8d55fe5556253fbc040f018dfd82b82d4c6415c5f6d4d9a5af163c808a450"
+    },
+    {
+      "source": "CVEfixes-derived commit messages (BM25), d4f5c4ea65329d9ccbb8a3b3149e5d06eda5edb2",
+      "license": "Original corpus licenses; derived local measurements",
+      "sha256": "e20566af06e683b8b7e47e8f9e5ae2d0cc0ff9c18c1c9f5700fa6fb25bf3a50a"
+    },
+    {
+      "source": "B4 read-only ReAct replay, same D4 fixtures and catalog as B5",
+      "license": "VIGÍA local measurements",
+      "sha256": "2363bce37eae8789edc4a1a0b3251b598658c0dd174b4a9277cf884bad7e050c"
+    },
+    {
+      "source": "B4 read-only ReAct replay, same D4 fixtures and catalog as B5",
+      "license": "VIGÍA local measurements",
+      "sha256": "cc069e622a07ffdf2de57e4019fd2734548ec586b11a878f53908c02e6885796"
+    },
+    {
+      "source": "B4 read-only ReAct replay, same D4 fixtures and catalog as B5",
+      "license": "VIGÍA local measurements",
+      "sha256": "f9fa27bbbd9caa18e2a1198c5551f46f40304dcdf6809a66e080a1181be47e6d"
+    },
+    {
+      "source": "B4 read-only ReAct replay, same D4 fixtures and catalog as B5",
+      "license": "VIGÍA local measurements",
+      "sha256": "834e1f3fe5d5524d6aa0d5e8231af8d7733bd291b1f004c5b7b4130272470e72"
+    },
+    {
+      "source": "B4 read-only ReAct replay, same D4 fixtures and catalog as B5",
+      "license": "VIGÍA local measurements",
+      "sha256": "91adfc78fa985efe206831da659f5f492fcc557a5f8cf686e574c089a1835681"
+    },
+    {
+      "source": "D4-01 recorded sensor controls, tests/fixtures/sensors and config/fastpath_map.yaml",
+      "license": "VIGÍA local measurements",
+      "sha256": "0c5246ee192009ef4c9a9ad778782ce2c3b1246095384e4d0796b8dea7d29479"
+    },
+    {
+      "source": "D4-01 recorded sensor controls, tests/fixtures/sensors and config/fastpath_map.yaml",
+      "license": "VIGÍA local measurements",
+      "sha256": "60fbc39b3d15bbc4c8c26753740f0940d58985e3264aeb464a3e71240381621f"
+    },
+    {
+      "source": "D4-01 recorded sensor controls, tests/fixtures/sensors and config/fastpath_map.yaml",
+      "license": "VIGÍA local measurements",
+      "sha256": "0431f529dc25aadf5ead92094a11fedc8a83d1906c193470b8df67fc8c19df49"
+    },
+    {
+      "source": "D4-01 recorded sensor controls, tests/fixtures/sensors and config/fastpath_map.yaml",
+      "license": "VIGÍA local measurements",
+      "sha256": "026c273c39aaba08718cfb143635e436d38e6b5ceaf432185912af6a3d239118"
+    },
+    {
+      "source": "F5 archived controlled pair, production incident scores and catalog provenance",
+      "license": "VIGÍA local measurements",
+      "sha256": "db55e372681aa387414fc269b944aa2b1cb745bab1f8f44a590e5c55b041089f"
+    },
+    {
+      "source": "Locally authored D4 sensor replay; 12 labelled single/multi-event cases and benign controls. Mapped techniques supplied by sensors. Reference next actions fixed before evaluating B5.",
+      "license": "Local experiment",
+      "sha256": "ef4473f1f339185d987b596e8c9786780fa9363a9c19cc198e588e85baf57f95"
+    },
+    {
+      "source": "Locally authored D4 sensor replay; 12 labelled single/multi-event cases and benign controls. Mapped techniques supplied by sensors. Reference next actions fixed before evaluating B5.",
+      "license": "Local experiment",
+      "sha256": "9c133d0d59d23289e8ee1ebf50b520683e5812ef76462fdcaae6f098bf39a5d1"
+    },
+    {
+      "source": "Locally authored D4 sensor replay; 12 labelled single/multi-event cases and benign controls. Mapped techniques supplied by sensors. Reference next actions fixed before evaluating B5.",
+      "license": "Local experiment",
+      "sha256": "e6d62aae8f62b161b09ddf7f02385450cbab6c6465bc49bc1b1bb5b5a6e007ce"
+    },
+    {
+      "source": "Locally authored D4 sensor replay; 12 labelled single/multi-event cases and benign controls. Mapped techniques supplied by sensors. Reference next actions fixed before evaluating B5.",
+      "license": "Local experiment",
+      "sha256": "bec5f26263ad18512775424fc975034324a3d4fffea1bf934ef66e2d29eb3b31"
+    },
+    {
+      "source": "Locally authored D4 sensor replay; 12 labelled single/multi-event cases and benign controls. Mapped techniques supplied by sensors. Reference next actions fixed before evaluating B5.",
+      "license": "Local experiment",
+      "sha256": "3048875c11c0f7fe032a11ea36fe71bfb7d1632bc4adc8b007e1417bffe9ebbc"
+    },
+    {
+      "source": "Sum of recorded inference-call durations per case, including retries. Excludes model loading.",
+      "license": "Local measurements",
+      "sha256": "8eaabfd377d93bc3069170d2cf71706b07525704de03c2e08a3eddc6fb53e5df"
+    }
+  ],
+  "python": "3.12.16"
+}

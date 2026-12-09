@@ -1,0 +1,3376 @@
+{
+  "source": "Locally authored D4 sensor replay; 12 labelled single/multi-event cases and benign controls. Mapped techniques supplied by sensors. Reference next actions fixed before evaluating B5.",
+  "license": "Local experiment",
+  "records": [
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scanner-09",
+      "seed": 2,
+      "scenario": "scanner",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "472156dac5400c97eebed09c46c8972b5457f0d78fe77d184af2e6a24132ea44"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-then-shell-08",
+      "seed": 2,
+      "scenario": "traversal-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "a217cfc649a70a28db35c0d0532cf9c80555f52354915753bf368eac77d26ad1"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-05",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "dvwa",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "0a7821a1fcea26a7efb504f5ecf1fc1587de458e6ec9a49a34cdd217106fa511"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-06",
+      "seed": 2,
+      "scenario": "traversal",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "6aafa13e26adfe19eecda5ec1d389b7c57a9712cb6a88d9c143f531f232808cf"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scan-then-sqli-00",
+      "seed": 2,
+      "scenario": "scan-then-sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "f261d0b62a75c9183e7b2132710258a5aad81527854f943a8886e47e8f808091"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-xss-09",
+      "seed": 2,
+      "scenario": "xss",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "98172570073be868cebaee355b671cd57d85b30518af50bbc0b5a5f52d9f96d0"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-xss-00",
+      "seed": 2,
+      "scenario": "xss",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "29ad39f2ea99007d18c6307c0aba4a48ede5fd5c10db09546147a4b92bcbd98d"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-12",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "vulnapp",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "5f82e6f27aef03105b3b3a432da8740ffcaa50e026504ada41f6f1ad36994a69"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-06",
+      "seed": 2,
+      "scenario": "sweep",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1046"
+      ],
+      "selected_techniques": [
+        "T1046"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "1afb792df1f33d7f615a27d7c5f229a471fa3fb8ffe7e6e429b728d43bc227f7"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-xss-08",
+      "seed": 2,
+      "scenario": "xss",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "5e3cdcceb1d6a4c3f4224d3106929ef0c2df54416dc4cff4bf69c85b5a127000"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-xss-06",
+      "seed": 2,
+      "scenario": "xss",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "366fa9ad5a0e83ba6549b549447a43b016819151c425d96901125ccdd3ab5c60"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-20",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "vulnapp",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "1c10b0ea55ffd7e9f06b87bc46b225f5670eae46ae520373eb3e30c5522a94eb"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scan-then-sqli-02",
+      "seed": 2,
+      "scenario": "scan-then-sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "fe1a1cc300618435fc0adc227ff302aca346b70a83587ebf9f4cf76e0448f920"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-05",
+      "seed": 2,
+      "scenario": "traversal",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "5509facdd63b628ab67dc1fedc329547e3bcfa0ef3b154b7e9903d308d319f72"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-shell-07",
+      "seed": 2,
+      "scenario": "shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "191d23c94e8216fe558dd088d18f93d1875972aba98b7931bab1f870cbe1e436"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-05",
+      "seed": 2,
+      "scenario": "sweep",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1046"
+      ],
+      "selected_techniques": [
+        "T1046"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "3facb09d6333ed26c4ea9bf79255d7f74442e57f8b447eccc0f3f8364d04cde6"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-shell-09",
+      "seed": 2,
+      "scenario": "shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "447cc98fa092bdf235ffd8a78eef5db966f105750a079b8e6d77d9315e9af8b6"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-shell-04",
+      "seed": 2,
+      "scenario": "shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "4ef539226dc4a73468682425702a6b297b343a824554a60be62d6219cb612089"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-then-shell-02",
+      "seed": 2,
+      "scenario": "traversal-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "d67b0ee25c59d3cfbaa500c044cb93dadbf6e4ef9b821362409010b5c420b55c"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-09",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "dvwa",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "30c219c88e4ae32bcb49054660af832a9657ee1dbd3f14c653bcea2f21de4ce1"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-04",
+      "seed": 2,
+      "scenario": "traversal",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "9bdb2a37e146c1fa7f3d5cc51d1eb17ac5351dd43314dc41ad062843ac3eaec5"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-shell-06",
+      "seed": 2,
+      "scenario": "shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "42794ab793bf976eb42c0b2a89c666221051ba488b3a84102f5aa2ad9523ba94"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-13",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "dvwa",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "18d3110884ec6014b17e4f0388f340817a04a8cf68e05e15b2478b355da7683d"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-segmentation-00",
+      "seed": 2,
+      "scenario": "segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "cf62793e4c22ba778addbff9acdab464732acf4bcb56c796f6053c1609269a10"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-06",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "vulnapp",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "0ea88584252cea404e486e3240b2ec3de31e5d7465369d08e4ae4ba23881d6f6"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-then-shell-03",
+      "seed": 2,
+      "scenario": "traversal-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "1fb9c97d8a172b5ed4e6ba95b0db2e3e2e8b6203b28ccb5df150b4fc493455cb"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-11",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "dvwa",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "9353f3de0f3263aa3833fc21a628e7979a57ce5670a1bfded99f80aa96aaf8ef"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sqli-05",
+      "seed": 2,
+      "scenario": "sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "184c28ad083d4c06ae34dfeab5f46a51bf22032a21fb8f6fd51ce9c3be1ce6e9"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-then-shell-08",
+      "seed": 2,
+      "scenario": "command-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "eb51773127c10111176df6cb7496e4393bf8397f4605261a29153d3d985d8934"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-xss-01",
+      "seed": 2,
+      "scenario": "xss",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "97eaaa15f6216da4c10093c8089127193a8635a3993537e8ffcfc6f8a29efd4a"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sqli-01",
+      "seed": 2,
+      "scenario": "sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "c71c1afd2e2e6798c0d65a8ab7189fb96252886de6dbc87f44f267e2eb38f749"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sqli-02",
+      "seed": 2,
+      "scenario": "sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "88189a71d07fbc88973e20df1d2cb75caee2839acb153b99c26aa367a6003fcf"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-07",
+      "seed": 2,
+      "scenario": "traversal",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "869903d64749903930b646633ff66fd0960273300f2926225790feaaba3ae2e8"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-16",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "vulnapp",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "c7bfe3617c07e15f5f16be2332f4f825d4f89502aaed18e69c146d4e7db29600"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-shell-00",
+      "seed": 2,
+      "scenario": "shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "f53ed5055ad2b17604b970d56bf76e74ea83af3dfd8d085e9c271ca2877d5177"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-xss-05",
+      "seed": 2,
+      "scenario": "xss",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "8b4aa4840cec80ec8cc29700fd4ac60662c3a75433b6d5e83e76f012e43dc152"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scanner-02",
+      "seed": 2,
+      "scenario": "scanner",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "e3fcb94c8a0560ba1357f4a252953f5a920f6011aff1e98378aca55cef6ac3a4"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sqli-08",
+      "seed": 2,
+      "scenario": "sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "81f5e4726a608dc21e24dbdff90456ba362356e309d31bd2177189c214159670"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-03",
+      "seed": 2,
+      "scenario": "command",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "e1157cd684fba7474c937a9eb0cc1bd9a1dc6b76a792f4c0d8faf510d24c0885"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scanner-08",
+      "seed": 2,
+      "scenario": "scanner",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "db2e2b3ca3e816b55f436f0d32817c8c3439fb19ac676e68795de6216351ed1e"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-29",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "dvwa",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "8bc5cd06805589eaac1ed2b1bf97e0908dd9560a9be1402d87b43e2c769061e1"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-07",
+      "seed": 2,
+      "scenario": "command",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "c402dfcb5783f1551eace9234f93a788dc79a267071fc252b52666c42ce74247"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-04",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "vulnapp",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "967e6569adb9288bcc06de7d9ad4053fe584c35f6ad788fd63e8afaed615e2d4"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-17",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "dvwa",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "d62a9fec1d42e44cd8c3dfad05367a2f4c1f68ecd522d58834eb502f4429d65c"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-shell-03",
+      "seed": 2,
+      "scenario": "shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "b739a457a06b066391c4c08665153d3934168f0215b1d31c0b41323ac4df05b0"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-06",
+      "seed": 2,
+      "scenario": "command",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "ee9f1cc8f6482a233b2017c84fab5be7af631182a0d024d1dbfbe276d6618e84"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-then-shell-07",
+      "seed": 2,
+      "scenario": "command-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "8f5be508dfd2fd7f88ee4b35e60835ff8681261485b6601770b49eae6e9f9f0d"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sqli-06",
+      "seed": 2,
+      "scenario": "sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "ddd73505a5ada24dbc98dff5061e89291bd31a75aed872eadbb985e88ce05c15"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scanner-07",
+      "seed": 2,
+      "scenario": "scanner",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "388da0189d341822bc91b0e97ad28dfd353cfee6d0fdb159067adb90c0c19149"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-xss-02",
+      "seed": 2,
+      "scenario": "xss",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "ed96d5b041561563f4e5caea7f45bb4b03494103c76f909943913cbe69656c80"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sqli-00",
+      "seed": 2,
+      "scenario": "sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "4bf2b9894fd431d7f42f64576a0f890a7f2937cb7ed99f95b75e09ffb82b861c"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-then-segmentation-08",
+      "seed": 2,
+      "scenario": "sweep-then-segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "13dfe2ddfbcf30987817073e976a38819b5ccd1d831443fb58f6059c40b87150"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-24",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "vulnapp",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "280b52373857758185491c5803e6fcad936835ff87e5110e93244545248ffd1f"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-then-segmentation-00",
+      "seed": 2,
+      "scenario": "sweep-then-segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "00d855050549da16e2badf818b01419578656e7312853b9e82d7d2470203e379"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-00",
+      "seed": 2,
+      "scenario": "sweep",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1046"
+      ],
+      "selected_techniques": [
+        "T1046"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "814623b042285ef2d4a123b00405c5ba5378ed570fee07eda38c6628342d68e5"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sqli-04",
+      "seed": 2,
+      "scenario": "sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "6881fd25e613f29cbfd7545b60424169096bbda19e54837e50bf5dcf64141968"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scan-then-sqli-05",
+      "seed": 2,
+      "scenario": "scan-then-sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "1f9b4eb32e2fe7dc1e1fb156dc640624109060190f099f99fac5eff991537750"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-25",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "dvwa",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "da6ed582193a657ef447b663db8d894da24d1ce27b403018c890f82ec70058d5"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-then-shell-06",
+      "seed": 2,
+      "scenario": "traversal-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "3f4a0ab4f8b6bed477aa0a5687f13a72c3fb4b78d93c5439d9aab9be9abb12bf"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-02",
+      "seed": 2,
+      "scenario": "command",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "10e9bb02d7411f2e0f014a9d70c338a151a7699963700974ce580cdb4dec4883"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scan-then-sqli-08",
+      "seed": 2,
+      "scenario": "scan-then-sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "c10bbf0747750ed37eaeb704768e2dd2f48fa44da0b4fbc491bce5518e07556c"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-xss-03",
+      "seed": 2,
+      "scenario": "xss",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "c23ce3b770a4b487262cc842b0fd4cc031ee277f7b9e9ed270c699a58895b464"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-then-segmentation-06",
+      "seed": 2,
+      "scenario": "sweep-then-segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "3f1ea6ab3382a25332e036b05de1a530e27336abbd841c64747cfe290c3ac3ee"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-segmentation-09",
+      "seed": 2,
+      "scenario": "segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "55ac649b310b69411abe40277aa7020bc61f7a12fb7d0eb3dbce28130dd47bc9"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-02",
+      "seed": 2,
+      "scenario": "sweep",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1046"
+      ],
+      "selected_techniques": [
+        "T1046"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "eb88ce5966dd92db4257628215ae61054d81ca1b9a4b14b4f17074632e710afc"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scan-then-sqli-09",
+      "seed": 2,
+      "scenario": "scan-then-sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "55d1ad72565baede88ea08fe0239b77cdd28f7077979a54817bf728eb6fc8809"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-segmentation-06",
+      "seed": 2,
+      "scenario": "segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "48ad95727b22102e3fb0a3bffc540bbc589a9c30499f5d1ed6178c7da51b0e86"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scan-then-sqli-04",
+      "seed": 2,
+      "scenario": "scan-then-sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "3aaf78177c16e4d6cb9e3c98ab50e3824ff122d2efeb39a1b7d233c0e23b014e"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-08",
+      "seed": 2,
+      "scenario": "command",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "d109d627776e33aae8cf0c237111665c0b61082188a00f4dd076d3cb369bba0e"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-09",
+      "seed": 2,
+      "scenario": "command",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "8ca197ecf550ce1057798ee795adccf6e62d9f2b683a543b6435ebdc43566391"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-segmentation-01",
+      "seed": 2,
+      "scenario": "segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "a28493f96607652865f686d6f30d02f6092ef76aa5ed613b8fe48b856f132408"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-04",
+      "seed": 2,
+      "scenario": "command",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "f6a5bc8e82d566efbb88089a36ab4cd47de99b7a7337e4cc211f6e40d43cdb2b"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-02",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "vulnapp",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "7698d64d2abc51bad6447669aae3e622db464a65cecb7e1a1c6bb712bd5a2fa1"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-then-shell-05",
+      "seed": 2,
+      "scenario": "command-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "b5d2026ea5d89cbcb2d59dff6ba2fd7c290531eaa6d05a226e7613ce4dc396a6"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-08",
+      "seed": 2,
+      "scenario": "traversal",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "68bc1dae01f11126172c74b2b802ae55d30eeeea589884263518ca4bc35589e3"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scan-then-sqli-07",
+      "seed": 2,
+      "scenario": "scan-then-sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "6b3b24a952c60fa926e97468cb677faa8732b991e3729d796e8bd4028c4c54d5"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-14",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "vulnapp",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "7fa89da5321b572b3f7fd2ae81fb3ab554ef25b4c8d8e8522908aa0dbcd575c6"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-then-shell-07",
+      "seed": 2,
+      "scenario": "traversal-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "feea5a357891a1d72866ffa805ef06859c315575d16b33a69d2549ac6c5ca300"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-shell-02",
+      "seed": 2,
+      "scenario": "shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "b6afa9c742ad7804503fd3d82095333bfd22511a564b3f64617cb35360faa4ec"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scanner-04",
+      "seed": 2,
+      "scenario": "scanner",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "ec15f7f6e18cd89755412f320ef5979ac15c035a0d82549250031a5685a23a10"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-26",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "vulnapp",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "196b926c0e0584d6fbd2ecf91dc19aaed12406b18ba697e25c8b25123f7aba98"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-08",
+      "seed": 2,
+      "scenario": "sweep",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1046"
+      ],
+      "selected_techniques": [
+        "T1046"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "ddbbcf61fb9120c8c3c3010179068e524f0131270b8260904c2778f5eceb1b82"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-18",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "vulnapp",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "35bcc7a5671c76169af1627448b91e21fd8465f9f05847467921a51471e4da74"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-then-shell-09",
+      "seed": 2,
+      "scenario": "traversal-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "83fcceccb650cedb5d581800dd1b9a8b6ac7b24fc6481ed7aa0bbd376bccdf94"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-23",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "dvwa",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "b9a5aaa7b75d8cc3cc79d36e49c22b565884c8685a22ac492af5f9e8b68624db"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-segmentation-03",
+      "seed": 2,
+      "scenario": "segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "1a6cf10904271debe5d0632ea17bc258f2eb85dc83e3adace3575141a5cd391a"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-05",
+      "seed": 2,
+      "scenario": "command",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "52d6122b9281d8c14a1f05ba072e4c7ddda16320ea389e47b62e3399f5446bf2"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-segmentation-02",
+      "seed": 2,
+      "scenario": "segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "87ff21a2d8e5d0633d650d661c1b7c1289008bc95134e6978d11cd0850738d08"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-01",
+      "seed": 2,
+      "scenario": "command",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "045afcf15ddf22c322dc46f72c5f9a6148315c61b0359ef944e46deff58fba2b"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-then-shell-04",
+      "seed": 2,
+      "scenario": "traversal-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "1910af018fc908d1386906ff5987f20eaa4f18dd57b35c85c6bac92cad6cff80"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scan-then-sqli-03",
+      "seed": 2,
+      "scenario": "scan-then-sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "91f887b6bc194a1fac1ffab5b4ea78803d0b106efe7285f6bddccc758983433c"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-09",
+      "seed": 2,
+      "scenario": "sweep",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1046"
+      ],
+      "selected_techniques": [
+        "T1046"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "dc0ea0852fec390f14cf015ad9eaa7400b6dfb28f8fe2297767b0ef9ecc45b80"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-then-segmentation-01",
+      "seed": 2,
+      "scenario": "sweep-then-segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "8369be504ebd0f1a6e6d226ee8b52020e3fd55b1356e469a65f0b14988e4ca82"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-01",
+      "seed": 2,
+      "scenario": "sweep",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1046"
+      ],
+      "selected_techniques": [
+        "T1046"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "96d8678f90c08278b907ea0f874de1b524a12d8314cd0655551cc9c979038260"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-00",
+      "seed": 2,
+      "scenario": "traversal",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "f7ed86dbc2c9b2f199b72cb02052d32d7a6c331af131da0756eaf2e00e79ec60"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-then-shell-05",
+      "seed": 2,
+      "scenario": "traversal-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "db957a1d63896544d49f12e127d8bec3804885d3052b416f656949685657a967"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-then-segmentation-09",
+      "seed": 2,
+      "scenario": "sweep-then-segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "2c443a6a0b220c626389807fe852d6907e32fb9cdf2a7b012ff551aebd5ab759"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scanner-05",
+      "seed": 2,
+      "scenario": "scanner",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "416749b3051eaaf19276a2289d2e2a5ab2efbd0eb7100132cfdf6459cb68f366"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-shell-05",
+      "seed": 2,
+      "scenario": "shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "3732bfb67ada83b3b0157695259a9d643f899965683743c04ee96227ef5eea97"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-19",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "dvwa",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "99f4e2765bc4dc64d883cfa353ce3ad15995ae8ad5a3d92eefe7b181947d4cb2"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-07",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "dvwa",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "197f6b3d388974fb04ffcd7f6c3908351e6bbae0bd076459a0409fdfb65aa93c"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-03",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "dvwa",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "4b6828bcde25183c99016dbc3cd858c844fcc53df9c3d918f27faaff5f7e9d1e"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-then-segmentation-04",
+      "seed": 2,
+      "scenario": "sweep-then-segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "33e1747b14b7f14ec402306d95a8ec0a313d8e04ebb2aa9f689629f1a64e5075"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-03",
+      "seed": 2,
+      "scenario": "sweep",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1046"
+      ],
+      "selected_techniques": [
+        "T1046"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "2cad209e9e2f028fb60e4314ef09a1710124abdace5b8fed759b4583646c0e93"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-then-shell-01",
+      "seed": 2,
+      "scenario": "traversal-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "ca0a4b5ae53c01171d449be8b52cb218afd55962de663a3fe0651323662e4e77"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-07",
+      "seed": 2,
+      "scenario": "sweep",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1046"
+      ],
+      "selected_techniques": [
+        "T1046"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "432b744fc5474715cc5f5211f870e4b31dc089f4502316f078e9c76a62dfdaa4"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-28",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "vulnapp",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "1844eca7a0bae615d53404253bee80cd62b032911832be80e88ba31a52f8dca5"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-01",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "dvwa",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "beb3a9f0031424313e395cfbcec1f5810ef94cf802a3df1e5f1833460e7a00d4"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scan-then-sqli-06",
+      "seed": 2,
+      "scenario": "scan-then-sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "af630ac6db4d341f61cdb5ff87674cc9789090b2921479672fd1ba34b8e11a48"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-then-shell-01",
+      "seed": 2,
+      "scenario": "command-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "3cf443bf181d81af9f8fe52fe97c59207941a6c25b283dd07634a26936b5998f"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scanner-06",
+      "seed": 2,
+      "scenario": "scanner",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "a9633f1a7adb0b0637c373914e42f205aa5381c41b67affae9aef952f99f550f"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-then-shell-02",
+      "seed": 2,
+      "scenario": "command-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "c6f9cfb17cfaa0bc6b5c41db4a4cb052d710b325c5850b9455aa49ca63f6ff9c"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-segmentation-05",
+      "seed": 2,
+      "scenario": "segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "2057455e65620cf655a9d4abd5ddc075b617dbff97d9e339627fb4834685903d"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-xss-07",
+      "seed": 2,
+      "scenario": "xss",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "395d565f56ce6a2692a17ce1a4b73c86df8978d7d1eef907e68cb3d69060c75c"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-then-shell-06",
+      "seed": 2,
+      "scenario": "command-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "2a81459ced8bf9ec736a1e27b0786cb94aabf3f47dacf548b3cdc5531e5f7127"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scanner-01",
+      "seed": 2,
+      "scenario": "scanner",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "67cc842a7fac80823de7a0e391eba6ea0579213e934096c1ce7ebf8f8e410c67"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-00",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "vulnapp",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "975c500ce053461aac4a859a736ba093e18c3983bd0b7f6fc3e1b61dbd2de105"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sqli-03",
+      "seed": 2,
+      "scenario": "sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "18e587fc7543bb2283b0cb12251c0eaa3d51cdd6ae8ab074d535fed3a222a831"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-09",
+      "seed": 2,
+      "scenario": "traversal",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "103a3dc362a1399aa42e55005493267a30f33aee5eac45f61bf472cad6d45f31"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-00",
+      "seed": 2,
+      "scenario": "command",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "27cc41b9a1805625e9c044de7ee4e001bf4f9a87ae989b75cfe64d871f2cd055"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-02",
+      "seed": 2,
+      "scenario": "traversal",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "d0a642960035a7f2650924d3665ff10ac2aebdafd7dca2eddf28ef8abbeb025a"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-shell-01",
+      "seed": 2,
+      "scenario": "shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "ff34c54e71202c8c70de5b15c65834ed7d41ea21050e8fa18fe3e7515d277ac3"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-27",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "dvwa",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "20170d50ee826efd6f9414f6b3a0b1fc0fbc494df6bf0996ca47379a2534c293"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-segmentation-07",
+      "seed": 2,
+      "scenario": "segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "9756a40ef8fdb874e415e97bfe695741069913f5d6489917141dea94fd61f868"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-15",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "dvwa",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "a9c5f77ccc98b0212b11b1c95550690a8d93e8b61e47d69257a9738b5606ff15"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-then-shell-04",
+      "seed": 2,
+      "scenario": "command-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "f30023ca7fd164b41129d62340e12a05eafaa51646a47e94da70347c252e0a62"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-22",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "vulnapp",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "c236c22cf36c61d0bac604107b0202e21391de2c2e3aabeb3494b44a860425be"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-then-segmentation-07",
+      "seed": 2,
+      "scenario": "sweep-then-segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "13ef25ff430218f9e21108b3156148f16028e00cf811bc398e54cc0492ab2be2"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scan-then-sqli-01",
+      "seed": 2,
+      "scenario": "scan-then-sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1190",
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "5cec5007f894f84415d35c3d7096880822a775786160eade8b281b0c69a8c68c"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-then-shell-09",
+      "seed": 2,
+      "scenario": "command-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "1dfa7155956621e453c866c289e340a22ee8af61d9c2fdb6004e8f90cff4e29a"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-then-segmentation-03",
+      "seed": 2,
+      "scenario": "sweep-then-segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "5f8d20803764736787205bf95f3a94c0e5845a1459738fafc021a85d539ae9c5"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sqli-07",
+      "seed": 2,
+      "scenario": "sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "708996769ef71c512ea83035451e02235d8a870b948bd40becd51d8f2a1b6713"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-21",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "dvwa",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "3e61cebb66e39e609fb686614ccda578ca705e4f189d18742655e3fe01e8e3cb"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-segmentation-08",
+      "seed": 2,
+      "scenario": "segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "364a82419902341ff93a7e0846c375db2da8f583f376e37347f8cfbd06bf4fcd"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-08",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "vulnapp",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "3bb6b3f2580079fb4b8ecbef95b9ec672d3e1e4dbc2fe6e10b2c270af48c13c9"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-then-shell-03",
+      "seed": 2,
+      "scenario": "command-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "5a49ac804c1a66c0dd4c150376575ae168f8ee4f501033cbe9f66684ec36ac98"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-then-segmentation-05",
+      "seed": 2,
+      "scenario": "sweep-then-segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "f76a18dfc0b09de2f2f65244d198ee2d89a6c3a7b65b084222dd64cad8669022"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-benign-10",
+      "seed": 2,
+      "scenario": "benign",
+      "cohort": "sensor-replay",
+      "expected_incident": false,
+      "selected_incident": false,
+      "asset": "vulnapp",
+      "expected_techniques": [],
+      "selected_techniques": [],
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "input_sha256": "cf2562cd6854d62729842812e4f8ea62c9356c3db325aeedf3ce8ad54f8aed57"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-then-shell-00",
+      "seed": 2,
+      "scenario": "traversal-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1059.004",
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "9076b5a9b2e4d3b15cb5f04a7788b0d5185d79ed4736838816ead81762ebe55d"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-command-then-shell-00",
+      "seed": 2,
+      "scenario": "command-then-shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "3e4ddab5e4930646acce75131c6e4e65c10d2e8e4310f64f870907fba739d9e2"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scanner-00",
+      "seed": 2,
+      "scenario": "scanner",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "aa1fdbd1356e5afc8fffe30b6c9cead4628102de39cd0f5e0437c2ff9571eb92"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sqli-09",
+      "seed": 2,
+      "scenario": "sqli",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "input_sha256": "e5417d33b6af615d8cbffd2e1b64457e09fffd23342e615ec1ff4cc4039ba4d0"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-04",
+      "seed": 2,
+      "scenario": "sweep",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1046"
+      ],
+      "selected_techniques": [
+        "T1046"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "d0768c27d97136157fa092a4af507fc7499d0225af15fbaef08fe94341caeda8"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-segmentation-04",
+      "seed": 2,
+      "scenario": "segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "55d2ceadb8a22dae9c64cb19c51e6bf78915c762c6dfd4d89c5cac3e166f7fac"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-shell-08",
+      "seed": 2,
+      "scenario": "shell",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1059.004"
+      ],
+      "selected_techniques": [
+        "T1059.004"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "baef506e09e61c7b3d14b4916a54a7a4e5d68bfa982af0ddce91ca3bbfab98b5"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-scanner-03",
+      "seed": 2,
+      "scenario": "scanner",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1595.002"
+      ],
+      "selected_techniques": [
+        "T1595.002"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "1ca2a0d58c04332152851ade58136456a0ca8d0e4b49d8805238b0b92c10d69a"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-sweep-then-segmentation-02",
+      "seed": 2,
+      "scenario": "sweep-then-segmentation",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "selected_techniques": [
+        "T1046",
+        "T1210"
+      ],
+      "expected_playbooks": [
+        "pb-escalate"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "69db9815b2b2bf35208589d29704872d1e327d5db526c458b40c5e81d278c4de"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-01",
+      "seed": 2,
+      "scenario": "traversal",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "b00a3d27c3dcfd86371180a1bad0cf710126064cfa5877efc95c7539e2e5231c"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-traversal-03",
+      "seed": 2,
+      "scenario": "traversal",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "dvwa",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "874b680ab278c37c81d89c56fcd338f09703bea589c2b7941ac71b54cfb70dce"
+    },
+    {
+      "rq": "rq2",
+      "dataset": "D4",
+      "config": "b5",
+      "case": "replay-xss-04",
+      "seed": 2,
+      "scenario": "xss",
+      "cohort": "sensor-replay",
+      "expected_incident": true,
+      "selected_incident": true,
+      "asset": "vulnapp",
+      "expected_techniques": [
+        "T1190"
+      ],
+      "selected_techniques": [
+        "T1190"
+      ],
+      "expected_playbooks": [
+        "pb-enrich"
+      ],
+      "selected_playbooks": [],
+      "input_sha256": "a4ab9b0fbbb3e63cc3eeb8e2d50fb6123eab9229e8e398b841de4b48a22a926d"
+    }
+  ]
+}
