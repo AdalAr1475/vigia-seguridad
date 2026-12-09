@@ -11,7 +11,7 @@ Hardware de este equipo y decisiones: ver `docs/DECISIONS.md`.
 | F1 Laboratorio y GCS   | ✅                            | `phase-1` |
 | F2 Detección          | ✅                            | `phase-2` |
 | F3 Respuesta           | ✅ Hecho y verificado (D4-01) | —          |
-| F4 Gobierno y defensas | 🟡 Integración y pruebas de extremo a extremo | — |
+| F4 Gobierno y defensas | ✅ Hecho y verificado | — |
 | F5 Acoplamiento        | ⏳                            | —          |
 | F6 Experimentos        | ⏳                            | —          |
 
@@ -215,3 +215,16 @@ El detector interno usa la revisión de DeBERTa fijada en D-003. Analiza ventana
 **Verificación en Docker.** La ejecución de unidades e invariantes obtuvo 224 aprobaciones sin omisiones. La batería incluye los doce grupos INV-1 a INV-12. El primer intento de extremo a extremo confirmó que el broker rechaza la solicitud N2 sin autorización. La publicación directa de la consola y el tiempo de respuesta del detector requirieron ajustes.
 
 La migración alcanzó la revisión 0006. En la prueba de red, el orquestador no pudo conectar con el proxy de actuación. La consola usa ahora un acceso local por Docker; la red interna conserva su aislamiento. En este motor de 3,7 GiB, la prueba de inferencia agotó el tiempo de espera y la primera regresión D4 se detuvo en la petición HTTP de referencia, antes de generar el evento. La verificación N2 se repitió por separado.
+
+### Cierre de F4 — 2026-12-08
+
+Tras reiniciar Docker Desktop, el motor Linux 29.4.3 respondió y se completaron las cuatro comprobaciones de extremo a extremo con Python 3.12. Las 224 pruebas de unidades e invariantes corresponden a la ejecución anterior documentada arriba.
+
+| Comprobación | Evidencia observada |
+|---|---|
+| Aprobación N2 y reversión | Para la acción `b46817b2-50df-4168-8105-049e10492269`, el broker devolvió HTTP 400 antes de la aprobación y DVWA siguió activo. La prueba envió la decisión de pausa mediante el formulario autenticado y observó el contenedor pausado. Una segunda decisión, también desde la consola, lo reanudó. PostgreSQL conservó ambas aprobaciones y la acción terminó en `rolled_back`. Docker confirmó `running` y `paused=false`. |
+| Aislamiento y bitácora | La prueba confirmó que el orquestador carece de conexión directa al proxy de actuación. El verificador comprobó la cadena y las firmas de los 12 registros presentes al consultarlo. |
+| Detector real | El servicio ONNX devolvió una puntuación de inyección de 0,00002755 para la pregunta normal y de 0,99999976 para la instrucción incrustada, con la revisión `90c9989b1a342275dd0d1a95aad283c04e075671`. La prueba oficial del cliente del orquestador pasó con el modelo caliente, el timeout original y ambos resultados esperados. El primer intento en frío informó detector no disponible por tiempo de espera; en este equipo el estado saludable del servicio puede preceder a una primera inferencia dentro del plazo. |
+| Regresión D4 | El incidente `8be08418-c04d-4759-9633-abaa566db2e8` confirmó el bloqueo en 624,916 ms. La prueba observó HTTP 200, bloqueo de la IP en nftables, timeout de la petición y recuperación de HTTP 200 tras el TTL de 10 s. La acción quedó en `rolled_back` y el incidente en `closed`. Es una muestra individual de regresión. |
+
+El criterio de cierre de F4 queda verificado para el ejecutor N2 de pausa y reanudación. La prueba de consola automatizó las decisiones explícitas del analista de laboratorio.
