@@ -1,0 +1,16 @@
+{
+  "source": "Cotejo manual documentado en docs/PROGRESS.md, F3, incidente 12a555a2-7d8e-4e08-b6bd-7a7729c9ee26 y llamada de extracción 2da80866-3c59-4a3e-aae2-4d401c10d1f1 (qwen3:0.6b). Se evalúan juntas las dos afirmaciones de identidad del mismo informe.",
+  "license": "Mediciones locales del proyecto VIGÍA",
+  "records": [
+    {
+      "dataset": "D4",
+      "rq": "rq4",
+      "config": "vigia",
+      "seed": 0,
+      "case": "F3-12a555a2-extractor",
+      "supported_claims": 2,
+      "claims": 2,
+      "evidence_id": "5c4e5b7a94ee4b0b429f2fab68b3f9232797dc2ee546045950525154d6d6a1ae"
+    }
+  ]
+}

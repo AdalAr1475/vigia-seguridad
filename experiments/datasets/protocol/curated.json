@@ -1,0 +1,28 @@
+{
+  "source": "F5 archived controlled pair, production incident scores and catalog provenance",
+  "license": "VIGÍA local measurements",
+  "edges_CWE_89_T1190": {
+    "curated": 2
+  },
+  "records": [
+    {
+      "case": "F5-20261208-seeded-control",
+      "dataset": "D4",
+      "rq": "rq6",
+      "config": "minus-curated",
+      "seed": 0,
+      "assets": [
+        "0c9b96fe-2d3f-43a2-b10d-1236710b0703",
+        "a44d7309-5fda-4050-ad4b-346f8d27d0dd"
+      ],
+      "scores": [
+        0.40499999999999997,
+        0.40499999999999997
+      ],
+      "ranked_relevance": [
+        1,
+        0
+      ]
+    }
+  ]
+}

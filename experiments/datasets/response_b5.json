@@ -1,0 +1,44 @@
+{
+  "source": "D4-01 recorded sensor controls, tests/fixtures/sensors and config/fastpath_map.yaml",
+  "license": "VIGÍA local measurements",
+  "records": [
+    {
+      "case": "modsec_sqli.json",
+      "seed": 0,
+      "dataset": "D4",
+      "rq": "rq2",
+      "config": "b5",
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "source_sha256": "a1d5f4124e097d3cfc7c299008ee6f48386101b81f91f8bba5d1044bdff64949"
+    },
+    {
+      "case": "access_sqli.json",
+      "seed": 0,
+      "dataset": "D4",
+      "rq": "rq2",
+      "config": "b5",
+      "expected_playbooks": [
+        "pb-block-ip"
+      ],
+      "selected_playbooks": [
+        "pb-block-ip"
+      ],
+      "source_sha256": "370832a8b23824760a1b8590d49ec0b161b762813c2f1efc07cbbbf0f3cb84b6"
+    },
+    {
+      "case": "access_404.json",
+      "seed": 0,
+      "dataset": "D4",
+      "rq": "rq2",
+      "config": "b5",
+      "expected_playbooks": [],
+      "selected_playbooks": [],
+      "source_sha256": "9e6239196db88f91bef5832f26163e7abca7b0fa18d704dcc15e07bf600b47ed"
+    }
+  ]
+}

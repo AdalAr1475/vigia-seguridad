@@ -1,0 +1,86 @@
+[
+  {
+    "asset": "dvwa",
+    "scan": "89fa268a-19a2-467b-8f34-cbd171e497d4",
+    "observed": {
+      "adjudicated": 9,
+      "abstained": 3,
+      "candidate": 74
+    },
+    "without_dynamic_confirmation": {
+      "adjudicated": 9,
+      "abstained": 3,
+      "candidate": 74
+    },
+    "sha256": "02849a366b15aafc2d08d968790a679933a522bf158fda888ad84c9c430ca0c1"
+  },
+  {
+    "asset": "dvwa",
+    "scan": "9847977b-a7ee-4f69-9a1c-c2dc75941ba1",
+    "observed": {
+      "adjudicated": 12,
+      "candidate": 74
+    },
+    "without_dynamic_confirmation": {
+      "adjudicated": 12,
+      "candidate": 74
+    },
+    "sha256": "92896ab542d11b04e16112e6fe5ecc58798f3d9c7869ed5ffbf1b87d8446a6c4"
+  },
+  {
+    "asset": "juice-shop",
+    "scan": "1ac27e53-62d9-4a4b-b32e-a97201758304",
+    "observed": {
+      "abstained": 10,
+      "adjudicated": 2,
+      "candidate": 51
+    },
+    "without_dynamic_confirmation": {
+      "abstained": 10,
+      "adjudicated": 2,
+      "candidate": 51
+    },
+    "sha256": "d63f4d336a2bf99f8c174cc26d5bd4b87a1872313458074dca8b1bc32651844e"
+  },
+  {
+    "asset": "juice-shop",
+    "scan": "2d11a780-d6df-47ae-a4c2-f7497ec742f7",
+    "observed": {
+      "adjudicated": 5,
+      "abstained": 7,
+      "candidate": 51
+    },
+    "without_dynamic_confirmation": {
+      "adjudicated": 5,
+      "abstained": 7,
+      "candidate": 51
+    },
+    "sha256": "43528459fd08826c5e68d5c8767f3d5a710ba6452634433eba83057756c1488b"
+  },
+  {
+    "asset": "vulnapp",
+    "scan": "82f05e1c-3958-478c-8375-1ba3e0d4d37e",
+    "observed": {
+      "confirmed": 7,
+      "reachable": 5,
+      "adjudicated": 13
+    },
+    "without_dynamic_confirmation": {
+      "adjudicated": 25
+    },
+    "sha256": "910cea4b65948dbe30b42b57babd43e209df4d0b05a7a9d1352efaf15f07d74e"
+  },
+  {
+    "asset": "vulnapp",
+    "scan": "9463f8c8-d9da-423d-a3e6-1851a6738d43",
+    "observed": {
+      "adjudicated": 13,
+      "confirmed": 7,
+      "reachable": 5
+    },
+    "without_dynamic_confirmation": {
+      "adjudicated": 25
+    },
+    "sha256": "c1028e293faf83110e5c10f55b8c14c8df27e5cb61de7aa362e12761103a5f2e"
+  }
+]

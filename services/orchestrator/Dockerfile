@@ -32,6 +32,7 @@ COPY services/orchestrator/src services/orchestrator/src
 COPY config config
 COPY db db
 COPY tests tests
+COPY experiments experiments
 COPY docker-compose.yml docker-compose.yml
 RUN uv sync --frozen
 ENV VIGIA_IN_STACK=1

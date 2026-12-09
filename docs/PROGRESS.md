@@ -13,7 +13,7 @@ Hardware de este equipo y decisiones: ver `docs/DECISIONS.md`.
 | F3 Respuesta           | ✅ Hecho y verificado (D4-01) | —          |
 | F4 Gobierno y defensas | ✅ Hecho y verificado         | —          |
 | F5 Acoplamiento        | ✅ Hecho y verificado (§5.3) | —          |
-| F6 Experimentos        | ⏳                            | —          |
+| [F6 Experimentos](#f6-experimentos) | 🟡 Muestra y Tabla VII verificadas; protocolo parcial | — |
 
 ---
 
@@ -268,3 +268,22 @@ docker compose --profile test run --rm --no-deps -e VIGIA_F5_LIVE=1 testrunner p
 | Pruebas               | **225 aprobadas** con Docker y Python 3.12, incluida la prueba de extremo a extremo con JetStream y PostgreSQL.                                                                             |
 
 **F5 Acoplamiento quedó hecha y verificada en ambos sentidos según §5.3.**
+
+## F6 Experimentos
+
+**Estado al 2026-12-09: en curso.** En Docker Linux con GNU Make y Python 3.12.16, `make exp LIVE=1 SAMPLE=3` recogió tres clasificaciones nuevas B2 en CASTLE, evaluó tres decisiones B5 y procesó la serie histórica de contenciones D4. Después se incorporaron el cotejo de afirmaciones de F3 y las prioridades persistidas de F5. `make exp SAMPLE=3` y `make tables` terminaron con código 0 en la muestra consolidada.
+
+| Comprobación | Evidencia |
+| --- | --- |
+| RQ1, B2 en CASTLE | Ollama `qwen3:0.6b`, digest corto `7df6b6e09427`, semilla 0. Clasificó como positivos los tres programas. Un positivo verdadero y dos falsos positivos dieron **F1 = 0,500** (IC bootstrap 95 % de 0 a 1). El modelo recibió el código marcado y las etiquetas quedaron en el evaluador. |
+| RQ2, D4 | B5 seleccionó los playbooks esperados en **3/3** registros de sensor. El ejercicio B5 midió selección. Para VIGÍA, la media de las tres contenciones de F3 fue **1,194968 s** (IC 95 % de 0,463013 a 1,842387 s), desde la ingesta hasta la comprobación del bloqueo. |
+| RQ4, fundamentación | Las dos afirmaciones de identidad del extractor del informe F3 se habían cotejado con la misma evidencia. **TAN = 0/2** para ese informe, con una sola unidad independiente. |
+| RQ5, latencia | Las tres inferencias B2 de la recogida en vivo dieron **p95 = 59,175 s** por clasificación, con percentil interpolado. La duración de carga del modelo se registró aparte en la salida del colector. |
+| RQ6, acoplamiento | PostgreSQL devolvió prioridades **0,615570** y **0,405000** para el activo sembrado y el de control de F5. En ese par, **NDCG@10 = 1,000000**. Al retirar por recálculo el término GCS, ambos empataron. Promediar los órdenes del empate dio **0,815465**. |
+| Tabla VII y regresión | Se comprobaron los siete hashes del manifiesto y la igualdad de las 25 celdas de datos entre Markdown y CSV. **228 pruebas unitarias e invariantes pasaron** en el testrunner de Compose con PostgreSQL. El primer intento de invariantes en un contenedor sin red encontró 13 errores de preparación por falta de base de datos. |
+
+Los cargadores identificaron 397 pares inequívocos de PrimeVul y los 30 pares de símbolos de vulnapp. Las predicciones medidas en este piloto corresponden exclusivamente a CASTLE. La fila B2 identifica una variante local de 0,6B. El tamaño muestral y el uso de una única semilla limitan la interpretación de los intervalos.
+
+**Pendiente para el cierre completo.** Faltan la evaluación integral de detección en D1–D3 (incluidos B1 y B3 con corte temporal del RAG), la comparación B4, la medición D5 por canal y objetivo, las ablaciones restantes y las repeticiones del protocolo. El conjunto de comparaciones pareadas contrastables quedó vacío. La tabla distingue resultados medidos, estimaciones pendientes y métricas que no aplican.
+
+[Tabla VII en Markdown](../experiments/analysis/tabla_vii.md) · [Tabla VII en CSV](../experiments/analysis/tabla_vii.csv) · [Reproducción y alcance](../experiments/README.md) · [Manifiesto de la muestra](../experiments/results/f6-manifest.json)

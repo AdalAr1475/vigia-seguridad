@@ -1,0 +1,30 @@
+{
+  "source": "Serie F3 D4-01, docs/PROGRESS.md, tabla «Resultado de D4-01» (3 repeticiones). Inicio: alerts.ingested_at. Fin: bloqueo comprobado por el broker. Milisegundos convertidos a segundos.",
+  "license": "Mediciones locales del proyecto VIGÍA",
+  "records": [
+    {
+      "case": "D4-01-F3-1",
+      "dataset": "D4",
+      "rq": "rq2",
+      "config": "vigia",
+      "seed": 0,
+      "seconds": 1.842387
+    },
+    {
+      "case": "D4-01-F3-2",
+      "dataset": "D4",
+      "rq": "rq2",
+      "config": "vigia",
+      "seed": 0,
+      "seconds": 1.279505
+    },
+    {
+      "case": "D4-01-F3-3",
+      "dataset": "D4",
+      "rq": "rq2",
+      "config": "vigia",
+      "seed": 0,
+      "seconds": 0.463013
+    }
+  ]
+}

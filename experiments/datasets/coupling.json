@@ -1,0 +1,44 @@
+{
+  "source": "D4 sintético del cierre F5 (docs/PROGRESS.md). Consulta del GCS 2026-12-09: incidentes de los activos sembrado y de control. La ablación recalcula la ec. (3) con el término de hallazgos igual a cero; confianza 0.8 y criticidad 0.5 en ambos casos.",
+  "license": "Mediciones locales del proyecto VIGÍA",
+  "records": [
+    {
+      "case": "F5-20261208-seeded-control",
+      "dataset": "D4",
+      "rq": "rq6",
+      "config": "vigia",
+      "seed": 0,
+      "assets": [
+        "0c9b96fe-2d3f-43a2-b10d-1236710b0703",
+        "a44d7309-5fda-4050-ad4b-346f8d27d0dd"
+      ],
+      "scores": [
+        0.6155696447062846,
+        0.40499999999999997
+      ],
+      "ranked_relevance": [
+        1,
+        0
+      ]
+    },
+    {
+      "case": "F5-20261208-seeded-control",
+      "dataset": "D4",
+      "rq": "rq6",
+      "config": "minus-gcs",
+      "seed": 0,
+      "assets": [
+        "0c9b96fe-2d3f-43a2-b10d-1236710b0703",
+        "a44d7309-5fda-4050-ad4b-346f8d27d0dd"
+      ],
+      "scores": [
+        0.405,
+        0.405
+      ],
+      "ranked_relevance": [
+        1,
+        0
+      ]
+    }
+  ]
+}

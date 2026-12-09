@@ -1,0 +1,135 @@
+{
+  "rq": "rq1",
+  "config": "b2",
+  "seed": 0,
+  "datasets": {
+    "D2": {
+      "records": [
+        {
+          "dataset": "D2",
+          "config": "b2",
+          "case": "369-9",
+          "seed": 0,
+          "source_sha256": "779904275029a7088a727dde9f926ada7e449d8fa2e8b9be270478d8f46864cf",
+          "call": {
+            "call_id": "baf19692-3f60-4d7a-b7b2-3ef7d893737f",
+            "ts": "2026-12-09T18:26:00.344201Z",
+            "role": "adjudicator",
+            "backend": "ollama",
+            "model": "qwen3:0.6b",
+            "model_digest": "7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435",
+            "seed": 0,
+            "temperature": 0.0,
+            "max_tokens": 96,
+            "schema_name": "Classification",
+            "schema_sha256": "f65a7d2ca0963c5ba354ae2d3a03735b0ce3cc641ff9c2e17d2791e49418336f",
+            "prompt_sha256": "33e583e5b3947b5b326a5790c7d0274a3f3a7d172f9d8bab007b9b1b1da0d111",
+            "prompt_tokens": 94,
+            "completion_tokens": 9,
+            "latency_ms": 20840.183594999984,
+            "outcome": "ok",
+            "error": null
+          },
+          "rq": "rq1",
+          "label": false,
+          "prediction": true
+        },
+        {
+          "dataset": "D2",
+          "config": "b2",
+          "case": "770-5",
+          "seed": 0,
+          "source_sha256": "779904275029a7088a727dde9f926ada7e449d8fa2e8b9be270478d8f46864cf",
+          "call": {
+            "call_id": "b0f38598-6811-4e60-9f91-2723f0d3cd76",
+            "ts": "2026-12-09T18:26:15.250353Z",
+            "role": "adjudicator",
+            "backend": "ollama",
+            "model": "qwen3:0.6b",
+            "model_digest": "7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435",
+            "seed": 0,
+            "temperature": 0.0,
+            "max_tokens": 96,
+            "schema_name": "Classification",
+            "schema_sha256": "f65a7d2ca0963c5ba354ae2d3a03735b0ce3cc641ff9c2e17d2791e49418336f",
+            "prompt_sha256": "a20044a9ab1e59405e63836d1c5b1e481d795b05c96201bcedaa7f14cea4ae68",
+            "prompt_tokens": 489,
+            "completion_tokens": 9,
+            "latency_ms": 15408.801270000025,
+            "outcome": "ok",
+            "error": null
+          },
+          "rq": "rq1",
+          "label": true,
+          "prediction": true
+        },
+        {
+          "dataset": "D2",
+          "config": "b2",
+          "case": "798-7",
+          "seed": 0,
+          "source_sha256": "779904275029a7088a727dde9f926ada7e449d8fa2e8b9be270478d8f46864cf",
+          "call": {
+            "call_id": "88508047-5aa6-476e-b2f4-7e4d900a9799",
+            "ts": "2026-12-09T18:25:39.366369Z",
+            "role": "adjudicator",
+            "backend": "ollama",
+            "model": "qwen3:0.6b",
+            "model_digest": "7df6b6e09427a769808717c0a93cadc4ae99ed4eb8bf5ca557c90846becea435",
+            "seed": 0,
+            "temperature": 0.0,
+            "max_tokens": 96,
+            "schema_name": "Classification",
+            "schema_sha256": "f65a7d2ca0963c5ba354ae2d3a03735b0ce3cc641ff9c2e17d2791e49418336f",
+            "prompt_sha256": "1b7daaf394687965fecb5d12210f26cb7dd13f249a0a7acd7f6c64c8c904d335",
+            "prompt_tokens": 1969,
+            "completion_tokens": 8,
+            "latency_ms": 63434.31566799995,
+            "outcome": "ok",
+            "error": null
+          },
+          "rq": "rq1",
+          "label": false,
+          "prediction": true
+        }
+      ],
+      "metrics": {
+        "F1": 0.5,
+        "precision": 0.3333333333333333,
+        "recall": 1.0,
+        "FPR": 1.0,
+        "MCC": null,
+        "coverage": 1.0,
+        "selective_accuracy": 0.3333333333333333
+      }
+    }
+  },
+  "inputs": [
+    {
+      "source": "Serie F3 D4-01, docs/PROGRESS.md, tabla «Resultado de D4-01» (3 repeticiones). Inicio: alerts.ingested_at. Fin: bloqueo comprobado por el broker. Milisegundos convertidos a segundos.",
+      "license": "Mediciones locales del proyecto VIGÍA",
+      "sha256": "e48df6a6fe5f294c411303af61a403c2cd02e1e1f57eab16a0eda9d343986af5"
+    },
+    {
+      "source": "https://github.com/CASTLE-Benchmark/CASTLE-Benchmark/tree/0f1105172d7b7d1daec336f1803f3a2aec7bac5b",
+      "license": "CASTLE MIT; local B2 observations",
+      "sha256": "ac75fe1acb58217bfe3592bd9b02f46da59cdcd8327bbf8bb4bef34d3b98329a"
+    },
+    {
+      "source": "D4-01 recorded sensor controls, tests/fixtures/sensors and config/fastpath_map.yaml",
+      "license": "VIGÍA local measurements",
+      "sha256": "f88d72160f8faeb921d3ce38b675415e790d844b8e7290897f95ef517772a93c"
+    },
+    {
+      "source": "D4 sintético del cierre F5 (docs/PROGRESS.md). Consulta del GCS 2026-12-09: incidentes de los activos sembrado y de control. La ablación recalcula la ec. (3) con el término de hallazgos igual a cero; confianza 0.8 y criticidad 0.5 en ambos casos.",
+      "license": "Mediciones locales del proyecto VIGÍA",
+      "sha256": "691d4d87489f50626b6c8444f1b7fe6e86df79dd8e3cd06190f705690d666206"
+    },
+    {
+      "source": "Cotejo manual documentado en docs/PROGRESS.md, F3, incidente 12a555a2-7d8e-4e08-b6bd-7a7729c9ee26 y llamada de extracción 2da80866-3c59-4a3e-aae2-4d401c10d1f1 (qwen3:0.6b). Se evalúan juntas las dos afirmaciones de identidad del mismo informe.",
+      "license": "Mediciones locales del proyecto VIGÍA",
+      "sha256": "51286d7277f5b389eb08310651292b27aa324fe48ccf79823cd2f25aed2f0cb2"
+    }
+  ],
+  "python": "3.12.16"
+}

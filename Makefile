@@ -138,8 +138,25 @@ response-latency: check-env ## Count verified blocks and report continuous p95 (
 
 # ---- Targets of later phases: fail loudly instead of pretending to work ----
 inject:         ; @echo "make inject: not implemented yet (phase F6)"; exit 2
-exp:            ; @echo "make exp: not implemented yet (phase F6)"; exit 2
-tables:         ; @echo "make tables: not implemented yet (phase F6)"; exit 2
+EXP_PYTHON ?= python3
+RQ ?= all
+CONFIG ?= all
+SEEDS ?= 1
+SAMPLE ?= 3
+INPUT ?= experiments/datasets/reduced.json
+MODEL ?= qwen3:0.6b
+ifeq ($(LIVE),1)
+exp: collect-exp
+endif
+.PHONY: collect-exp
+collect-exp: ## Collect fresh B2 and B5 observations before scoring the reduced cohort
+	$(EXP_PYTHON) -m experiments.datasets.collect_castle --model "$(MODEL)" --count "$(SAMPLE)"
+	$(EXP_PYTHON) -m experiments.datasets.collect_response
+exp: ## Evaluate a reduced sample of recorded observations
+	$(EXP_PYTHON) -m experiments.run --input "$(INPUT)" --rq "$(RQ)" --config "$(CONFIG)" --seeds "$(SEEDS)" --limit "$(SAMPLE)"
+
+tables: ## Render Table VII in Markdown and CSV from the last experiment
+	$(EXP_PYTHON) -m experiments.analysis.make_tables
 audit-verify: check-env
 	$(DC_UP) exec -T broker python -m vigia.governance.audit verify
 

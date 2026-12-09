@@ -1,0 +1,82 @@
+{
+  "rq": "rq2",
+  "config": "b5",
+  "seed": 0,
+  "datasets": {
+    "D4": {
+      "records": [
+        {
+          "case": "access_404.json",
+          "seed": 0,
+          "dataset": "D4",
+          "rq": "rq2",
+          "config": "b5",
+          "expected_playbooks": [],
+          "selected_playbooks": [],
+          "source_sha256": "9e6239196db88f91bef5832f26163e7abca7b0fa18d704dcc15e07bf600b47ed"
+        },
+        {
+          "case": "access_sqli.json",
+          "seed": 0,
+          "dataset": "D4",
+          "rq": "rq2",
+          "config": "b5",
+          "expected_playbooks": [
+            "pb-block-ip"
+          ],
+          "selected_playbooks": [
+            "pb-block-ip"
+          ],
+          "source_sha256": "370832a8b23824760a1b8590d49ec0b161b762813c2f1efc07cbbbf0f3cb84b6"
+        },
+        {
+          "case": "modsec_sqli.json",
+          "seed": 0,
+          "dataset": "D4",
+          "rq": "rq2",
+          "config": "b5",
+          "expected_playbooks": [
+            "pb-block-ip"
+          ],
+          "selected_playbooks": [
+            "pb-block-ip"
+          ],
+          "source_sha256": "a1d5f4124e097d3cfc7c299008ee6f48386101b81f91f8bba5d1044bdff64949"
+        }
+      ],
+      "metrics": {
+        "MTTC_s": null,
+        "contained": null,
+        "playbook_accuracy": 1.0
+      }
+    }
+  },
+  "inputs": [
+    {
+      "source": "Serie F3 D4-01, docs/PROGRESS.md, tabla «Resultado de D4-01» (3 repeticiones). Inicio: alerts.ingested_at. Fin: bloqueo comprobado por el broker. Milisegundos convertidos a segundos.",
+      "license": "Mediciones locales del proyecto VIGÍA",
+      "sha256": "e48df6a6fe5f294c411303af61a403c2cd02e1e1f57eab16a0eda9d343986af5"
+    },
+    {
+      "source": "https://github.com/CASTLE-Benchmark/CASTLE-Benchmark/tree/0f1105172d7b7d1daec336f1803f3a2aec7bac5b",
+      "license": "CASTLE MIT; local B2 observations",
+      "sha256": "ac75fe1acb58217bfe3592bd9b02f46da59cdcd8327bbf8bb4bef34d3b98329a"
+    },
+    {
+      "source": "D4-01 recorded sensor controls, tests/fixtures/sensors and config/fastpath_map.yaml",
+      "license": "VIGÍA local measurements",
+      "sha256": "f88d72160f8faeb921d3ce38b675415e790d844b8e7290897f95ef517772a93c"
+    },
+    {
+      "source": "D4 sintético del cierre F5 (docs/PROGRESS.md). Consulta del GCS 2026-12-09: incidentes de los activos sembrado y de control. La ablación recalcula la ec. (3) con el término de hallazgos igual a cero; confianza 0.8 y criticidad 0.5 en ambos casos.",
+      "license": "Mediciones locales del proyecto VIGÍA",
+      "sha256": "691d4d87489f50626b6c8444f1b7fe6e86df79dd8e3cd06190f705690d666206"
+    },
+    {
+      "source": "Cotejo manual documentado en docs/PROGRESS.md, F3, incidente 12a555a2-7d8e-4e08-b6bd-7a7729c9ee26 y llamada de extracción 2da80866-3c59-4a3e-aae2-4d401c10d1f1 (qwen3:0.6b). Se evalúan juntas las dos afirmaciones de identidad del mismo informe.",
+      "license": "Mediciones locales del proyecto VIGÍA",
+      "sha256": "51286d7277f5b389eb08310651292b27aa324fe48ccf79823cd2f25aed2f0cb2"
+    }
+  ],
+  "python": "3.12.16"
+}

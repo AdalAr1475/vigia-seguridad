@@ -645,6 +645,7 @@ services:
     volumes:
       - ./services/orchestrator/src:/app/services/orchestrator/src:ro
       - ./tests:/app/tests:ro
+      - ./experiments:/app/experiments:ro
       - ./config:/app/config:ro
       - ./docker-compose.yml:/app/docker-compose.yml:ro
       - ./db:/app/db:ro
