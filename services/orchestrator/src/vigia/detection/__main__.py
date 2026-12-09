@@ -1,4 +1,4 @@
-"""`python -m vigia.detection --asset <name>` — run the detection pipeline for one inventory asset (`make scan`).
+"""`python -m vigia.detection --asset <name>` â€” run the detection pipeline for one inventory asset (`make scan`).
 
 Runs as the restricted DB role (vigia_app), reaches the LLM on `core` and the scanner/ZAP APIs on `tools`. It has no
 actuation credentials and no lab network. Exit codes: 0 completed, 1 failed, 2 bad arguments.
@@ -64,8 +64,14 @@ async def run(args: argparse.Namespace) -> int:
         )
     tools = tuple(t for t in ("semgrep", "codeql", "sbom") if t not in set(args.skip_tool or []))
     calls: list[LLMCallRecord] = []
+
+    def record_call(record: LLMCallRecord) -> None:
+        from vigia.governance.audit import queue_call
+        queue_call(record)
+        calls.append(record)
+
     try:
-        async with LLMClient(config, recorder=calls.append) as client:
+        async with LLMClient(config, recorder=record_call) as client:
             ctx = ScanContext(
                 config=config,
                 inventory=inventory,

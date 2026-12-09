@@ -11,6 +11,8 @@ x-hardening: &hardening
   restart: unless-stopped
 
 networks:
+  actuation:
+    internal: true
   core:
     internal: true          # no Internet egress (INV-9)
   egress: {}                # only for profile `sync` jobs (D-004)
@@ -42,6 +44,10 @@ networks:
         - subnet: 172.30.20.0/24
 
 volumes:
+  pause_state: {}
+  audit_key: {}
+  approval_key: {}
+  verification_keys: {}
   pgdata: {}
   natsdata: {}
   ollama_models: {}
@@ -244,6 +250,60 @@ services:
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
 
+  promptguard:
+    profiles: [response]
+    build: {context: services/promptguard}
+    image: vigia-promptguard:local
+    restart: on-failure:3
+    networks: [core]
+    cap_drop: [ALL]
+    read_only: true
+    volumes: [hf_models:/models:ro]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=5)"]
+      interval: 30s
+      timeout: 8s
+      start_period: 180s
+      retries: 3
+
+  governance-init:
+    profiles: [response]
+    image: vigia-orchestrator:local
+    user: "0:0"
+    network_mode: none
+    command: ["python", "-m", "vigia.governance.audit", "init"]
+    volumes: [audit_key:/keys/audit, approval_key:/keys/approval, verification_keys:/keys/public]
+
+  console:
+    profiles: [response]
+    image: vigia-orchestrator:local
+    command: ["uvicorn", "vigia.governance.web:app", "--host", "0.0.0.0", "--port", "8093"]
+    environment:
+      VIGIA_CONFIG: /app/config/vigia.yaml
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:?run make env}
+      VIGIA_APP_DB_USER: vigia_app
+      VIGIA_APP_DB_PASSWORD: ${VIGIA_APP_DB_PASSWORD:?run make env}
+    volumes: [approval_key:/keys/approval:ro]
+    cap_drop: [ALL]
+    read_only: true
+    networks: [core]
+    depends_on:
+      governance-init: {condition: service_completed_successfully}
+
+  docker-socket-proxy:
+    profiles: [response]
+    image: vigia-orchestrator:local
+    user: "0:0"
+    command: ["python", "-m", "vigia.governance.proxy"]
+    environment:
+      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-vigia}
+    volumes: [/var/run/docker.sock:/var/run/docker.sock:ro, pause_state:/state]
+    networks: [actuation]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
   broker:
     <<: *hardening
     profiles: [response]
@@ -259,8 +319,12 @@ services:
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
-    networks: [core, control]
+    networks: [core, control, actuation]
+    volumes: [audit_key:/keys/audit:ro, verification_keys:/keys/public:ro]
     depends_on:
+      migrate: {condition: service_completed_successfully}
+      docker-socket-proxy: {condition: service_started}
+      governance-init: {condition: service_completed_successfully}
       postgres: {condition: service_healthy}
       gateway-control: {condition: service_started}
 
@@ -270,6 +334,7 @@ services:
     image: vigia-orchestrator:local
     command: ["python", "-m", "vigia.response"]
     environment:
+      VIGIA_PROMPTGUARD_URL: http://promptguard:8080/scan
       VIGIA_LLM_BACKEND: ${VIGIA_LLM_BACKEND:-ollama}
       VIGIA_CONFIG: /app/config/vigia.yaml
       POSTGRES_HOST: postgres
@@ -381,6 +446,7 @@ services:
     image: vigia-orchestrator:local
     entrypoint: ["python", "-m", "vigia.detection"]   # `run --rm scan --asset X` appends the arguments
     environment:
+      VIGIA_PROMPTGUARD_URL: http://promptguard:8080/scan
       VIGIA_CONFIG: /app/config/vigia.yaml
       VIGIA_LLM_BACKEND: ${VIGIA_LLM_BACKEND:-ollama}
       VIGIA_DELIBERATIVE_TIMEOUT_S: ${VIGIA_DELIBERATIVE_TIMEOUT_S:-}

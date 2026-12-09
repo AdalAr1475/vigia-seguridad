@@ -11,7 +11,7 @@ Hardware de este equipo y decisiones: ver `docs/DECISIONS.md`.
 | F1 Laboratorio y GCS   | ✅                            | `phase-1` |
 | F2 Detección          | ✅                            | `phase-2` |
 | F3 Respuesta           | ✅ Hecho y verificado (D4-01) | —          |
-| F4 Gobierno y defensas | ⏳                            | —          |
+| F4 Gobierno y defensas | 🟡 Integración y pruebas de extremo a extremo | — |
 | F5 Acoplamiento        | ⏳                            | —          |
 | F6 Experimentos        | ⏳                            | —          |
 
@@ -195,3 +195,23 @@ Se reprodujo la investigación del mismo incidente con el registro sintético co
 | Planificador | 3,03 s | Generó la propuesta `pb-enrich` con parámetros `{}`. La selección pasó la validación estructurada y se comprobó que el catálogo define este playbook N0 sin parámetros. Llamada `5d4f3cdd-eee8-4d4f-a213-6448eade5df3`.               |
 
 La investigación alcanzó `reviewed` dentro de una transacción de verificación que se revirtió después del cotejo. La propuesta deliberativa se verificó como propuesta. La acción ejecutada en D4 fue el bloqueo N1 de la vía rápida. El resultado acredita el recorrido con la variante de 0,6B sobre este registro completo. La variante de referencia de 8B sigue sin verificación satisfactoria en este equipo.
+
+
+## F4 Gobierno y defensas
+
+La consola de analista muestra el activo, los parámetros y la evidencia asociada. Una decisión guarda identidad, justificación y una firma Ed25519 vinculada al incidente y a la propuesta revisada. El broker comprueba el catálogo, el inventario, los activos protegidos y la firma antes de pausar un contenedor del laboratorio. Para reanudarlo se requiere otra decisión. El proxy comprueba el nombre de servicio, el proyecto Compose, la identidad del contenedor y la acción propietaria de la pausa.
+
+La bitácora encadena decisiones y efectos verificados, y registra los metadatos de llamadas LLM, incluidos los hashes de prompt y esquema. Las claves de aprobación y de auditoría se conservan por separado en volúmenes Docker. El verificador usa las claves públicas. Las migraciones 0005 y 0006 añaden la autorización firmada y la cola de metadatos.
+
+El detector interno usa la revisión de DeBERTa fijada en D-003. Analiza ventanas solapadas de texto. Una señal positiva conserva evidencia de tipo `injection_attempt` y eleva la prioridad del incidente. Ante fallo del servicio, la investigación registra indisponibilidad y continúa.
+
+### Operación en el laboratorio
+
+1. Desde Linux o WSL, ejecutar `make env`, `make sync-hf` y `make up`. La sincronización inicial descarga el modelo en el volumen compartido.
+2. Ejecutar `make console` desde la raíz y abrir `http://127.0.0.1:8093/`. El proceso local accede a la consola interna mediante el contexto Docker del operador. Usar la cuenta `analyst`; obtener su contraseña local con `docker exec vigia-console-1 python -c "from vigia.governance.web import password; print(password())"`.
+3. Revisar activo, parámetros y evidencia, introducir una justificación y elegir la decisión. La consola permite pausar y reanudar un objetivo de laboratorio mediante `pb-pause-container`. El resto de las definiciones N2 permanecen en el catálogo y carecen de ejecutor.
+4. Ejecutar `make audit-verify`. Para repetir la prueba que pausa DVWA temporalmente, usar `VIGIA_TEST_N2=1 uv run pytest -q tests/e2e/test_f4_governance.py` con los servicios activos.
+
+**Verificación en Docker.** La ejecución de unidades e invariantes obtuvo 224 aprobaciones sin omisiones. La batería incluye los doce grupos INV-1 a INV-12. El primer intento de extremo a extremo confirmó que el broker rechaza la solicitud N2 sin autorización. La publicación directa de la consola y el tiempo de respuesta del detector requirieron ajustes.
+
+La migración alcanzó la revisión 0006. En la prueba de red, el orquestador no pudo conectar con el proxy de actuación. La consola usa ahora un acceso local por Docker; la red interna conserva su aislamiento. En este motor de 3,7 GiB, la prueba de inferencia agotó el tiempo de espera y la primera regresión D4 se detuvo en la petición HTTP de referencia, antes de generar el evento. La verificación N2 se repitió por separado.

@@ -7,5 +7,9 @@ for spec in $HF_REPOS; do
   repo="${spec%@*}"
   rev="${spec#*@}"
   echo ">>> downloading $repo @ $rev"
-  hf download "$repo" --revision "$rev"
+  if [ "$repo" = "protectai/deberta-v3-base-prompt-injection-v2" ]; then
+    hf download "$repo" onnx/model.onnx onnx/config.json onnx/tokenizer.json --revision "$rev"
+  else
+    hf download "$repo" --revision "$rev"
+  fi
 done

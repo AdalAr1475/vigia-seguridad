@@ -39,7 +39,7 @@ LLM_SERVICES := $(if $(filter gpu,$(PROFILE)),llm-gpu llm-gpu-coder,llm-cpu)
 DC_UP := $(DC) --profile lab --profile sensors --profile response
 
 up: check-env ## Start core + lab + sensors for PROFILE=cpu|gpu (migrations included) and wait until healthy
-	$(DC_UP) build migrate gateway gateway-control vulnapp attacker
+	$(DC_UP) build migrate gateway gateway-control vulnapp attacker promptguard
 	$(DC_UP) up -d --wait --wait-timeout 600 --remove-orphans
 	@$(DC_UP) ps
 
@@ -139,4 +139,9 @@ response-latency: check-env ## Count verified blocks and report continuous p95 (
 inject:         ; @echo "make inject: not implemented yet (phase F6)"; exit 2
 exp:            ; @echo "make exp: not implemented yet (phase F6)"; exit 2
 tables:         ; @echo "make tables: not implemented yet (phase F6)"; exit 2
-audit-verify:   ; @echo "make audit-verify: not implemented yet (phase F4)"; exit 2
+audit-verify: check-env
+	$(DC_UP) exec -T broker python -m vigia.governance.audit verify
+
+.PHONY: console
+console: check-env ## Open the internal analyst console on localhost over Docker exec
+	$(UV) run python -m vigia.governance.local

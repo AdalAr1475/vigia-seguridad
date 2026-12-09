@@ -180,7 +180,13 @@ async def investigate_pending(
                 params[key] = fields["src_ip"]
         if set(params) == set(item["parameters"]):
             options.append({"playbook_id": playbook, "params": params})
-    entry: dict[str, Any] = {"evidence_id": evidence_id}
+    from vigia.security.promptguard import configured_detector, injection_evidence
+    from vigia.gcs.findings import insert_evidence
+
+    source = Untrusted(content, source=evidence_id)
+    signal = await configured_detector().scan(source)
+    flagged = injection_evidence(signal, source, evidence_id)
+    entry: dict[str, Any] = {"evidence_id": evidence_id, "detector_available": signal.available}
     try:
         async with asyncio.timeout(config.llm_budget.deliberative_timeout_s):
             indicators, proposed = await investigate(
@@ -201,6 +207,10 @@ async def investigate_pending(
     except (TimeoutError, ValueError, LLMError):
         entry.update(status="pending_human", reason="investigation_unavailable")
     async with conn.transaction():
+        if flagged is not None:
+            await insert_evidence(conn, [flagged])
+            entry["injection_evidence_id"] = flagged.id
+            await conn.execute("UPDATE incidents SET priority=1 WHERE id=%s", (incident,))
         saved = await conn.execute(
             """
             UPDATE incidents SET report_json=jsonb_set(report_json,'{investigations}',

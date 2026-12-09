@@ -1,4 +1,4 @@
-"""Detection pipeline (CLAUDE.md §5.1, article Fig. 2) as an explicit LangGraph state machine.
+"""Detection pipeline (CLAUDE.md Â§5.1, article Fig. 2) as an explicit LangGraph state machine.
 
     static_scan -> normalize -> sca -> slice -> knowledge -> adjudicate -> confirm -> report
 
@@ -38,7 +38,7 @@ from vigia.gcs.evidence import Evidence, EvidenceKind
 from vigia.inventory import Asset, Endpoint, Inventory
 from vigia.llm import EmbeddingError, LLMCallRecord, LLMClient, LLMModelLoadError
 from vigia.llm.roles.adjudicator import AdjudicationRequest, AdjudicationRun, Adjudicator, KnowledgeItem
-from vigia.security.promptguard import DetectionResult, NoDetector, PromptInjectionDetector, injection_evidence
+from vigia.security.promptguard import DetectionResult, PromptInjectionDetector, configured_detector, injection_evidence
 from vigia.security.spotlight import MarkedLine, labels
 from vigia.security.untrusted import Untrusted
 from vigia.verify.claims import entity_present
@@ -109,7 +109,7 @@ class ScanContext:
     catalog_dir: Path
     results_dir: Path
     zap: ZapClient | None
-    detector: PromptInjectionDetector = field(default_factory=NoDetector)
+    detector: PromptInjectionDetector = field(default_factory=configured_detector)
     limit: int | None = None
     tools: tuple[str, ...] = ("semgrep", "codeql", "sbom")
     llm_calls: list[LLMCallRecord] = field(default_factory=list)

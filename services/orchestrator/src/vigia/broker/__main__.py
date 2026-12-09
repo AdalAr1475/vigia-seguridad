@@ -15,6 +15,7 @@ from uuid import UUID
 import httpx
 import psycopg
 
+from vigia.governance import audit, policy
 from vigia.config import load_config
 from vigia.inventory import load_protected_assets
 
@@ -49,23 +50,46 @@ def execute(action_id: UUID) -> dict[str, object]:
     with _db() as conn, conn.transaction():
         row = conn.execute(
             """SELECT a.playbook_id, a.level, a.params, a.confidence, a.status, a.ttl,
-                      i.asset_id, s.criticality
+                      i.asset_id, s.criticality, s.name
                FROM actions a JOIN incidents i ON i.id=a.incident_id
                JOIN assets s ON s.id=i.asset_id WHERE a.id=%s FOR UPDATE OF a""",
             (action_id,),
         ).fetchone()
         if row is None:
             raise ValueError("unknown action")
-        playbook, level, params, confidence, status, ttl, _asset_id, criticality = row
+        playbook, level, params, confidence, status, ttl, asset_id, criticality, asset_name = row
+        if level == "N2":
+            return policy.dispatch(conn,action_id,CONFIG_DIR)
         if status == "executed":
             return {"action_id": str(action_id), "blocked": True, "duplicate": True}
         if (playbook, level, status) != ("pb-block-ip", "N1", "auto_approved"):
             raise ValueError("action has no N1 authorization")
+        if policy.load_catalog(CONFIG_DIR).get(playbook, {}).get("action") != "block_ip":
+            raise ValueError("playbook absent from active catalog")
+        if load_protected_assets(CONFIG_DIR).is_protected_asset(asset_name):
+            raise ValueError("protected asset")
         if criticality >= 0.8 or confidence is None or confidence < config.tau_level.N1:
             raise ValueError("action fails broker policy")
         if not isinstance(params, dict) or set(params) != {"ip"}:
             raise ValueError("invalid action parameters")
         ip = _allowed_ip(params["ip"])
+        conn.execute("SELECT pg_advisory_xact_lock(731089)")
+        source = conn.execute("""
+            SELECT a.sensor,a.rule_id FROM actions x JOIN incident_alerts ia ON ia.incident_id=x.incident_id
+            JOIN alerts a ON ia.alert_id=a.id AND a.id::text=x.taint->>'alert_id'
+            WHERE x.id=%s AND a.asset_id=%s AND a.fields->>'src_ip'=%s AND a.confidence >= %s
+        """, (action_id,asset_id,ip,config.tau_level.N1)).fetchone()
+        from vigia.response.fastpath import load_map
+        rules = load_map(CONFIG_DIR,policy.load_catalog(CONFIG_DIR))
+        if not source or rules.get(f"{source[0]}:{source[1]}") != playbook:
+            raise ValueError("source IP is not grounded in the incident alert")
+        total, per_asset = conn.execute("""
+            SELECT count(*),count(*) FILTER (WHERE i.asset_id=%s) FROM actions x
+            JOIN incidents i ON i.id=x.incident_id WHERE x.level='N1'
+            AND x.status IN ('executed','rolled_back') AND x.created_at>=now()-interval '10 minutes'
+        """, (asset_id,)).fetchone()
+        if total>=config.budget.N1_global_per_10min or per_asset>=config.budget.N1_per_target_per_10min:
+            raise ValueError("N1 budget exhausted")
         if not isinstance(ttl, timedelta) or not 1 <= ttl.total_seconds() <= 3600:
             raise ValueError("invalid action TTL")
         # One active block per IP; a later expiry must never undo a newer block.
@@ -96,6 +120,7 @@ def execute(action_id: UUID) -> dict[str, object]:
             FROM actions x JOIN alerts a ON a.id::text=x.taint->>'alert_id'
             WHERE x.id=%s AND i.id=x.incident_id
         """, (action_id,))
+        audit.append(conn, {"event":"containment_verified","action_id":str(action_id),"ip":ip})
         return {"action_id": str(action_id), "blocked": True, "duplicate": False}
 
 
@@ -114,6 +139,7 @@ def reconcile() -> None:
                     response = httpx.post(f"{GATEWAY_URL}/unblock", json={"ip": ip}, timeout=5)
                     response.raise_for_status()
                 with conn.transaction():
+                    audit.append(conn, {"event":"recovery_verified","action_id":str(action_id),"ip":ip})
                     conn.execute("UPDATE actions SET status='rolled_back', updated_at=clock_timestamp() "
                                  "WHERE id=%s AND status='executed'", (action_id,))
                     conn.execute(
@@ -159,6 +185,8 @@ def _sweep() -> None:
     while True:
         try:
             reconcile()
+            with _db() as conn:
+                audit.drain_calls(conn)
         except (psycopg.Error, httpx.HTTPError):
             pass
         time.sleep(1)

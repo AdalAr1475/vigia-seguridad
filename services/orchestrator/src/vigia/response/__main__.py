@@ -145,7 +145,9 @@ async def investigate_loop() -> None:
     from vigia.response.investigation import investigate_pending
 
     config = load_config()
-    async with LLMClient(config) as client:
+    from vigia.governance.audit import queue_call
+
+    async with LLMClient(config, recorder=queue_call) as client:
         while True:
             try:
                 async with await _connect() as conn:
