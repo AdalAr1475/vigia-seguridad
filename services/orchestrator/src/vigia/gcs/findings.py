@@ -66,7 +66,7 @@ INSERT INTO findings (asset_id, source, rule_id, location, cwe, status, fingerpr
 VALUES (%(asset)s, %(source)s, %(rule)s, %(location)s, %(cwe)s, 'candidate', %(fp)s, %(scan)s)
 ON CONFLICT (asset_id, source, fingerprint) DO UPDATE SET
     rule_id = EXCLUDED.rule_id, location = EXCLUDED.location, cwe = EXCLUDED.cwe, scan_id = EXCLUDED.scan_id,
-    status = 'candidate', r_level = NULL, verdict_json = NULL, updated_at = now()
+    status = 'candidate', r_level = NULL, priority = NULL, verdict_json = NULL, updated_at = now()
 RETURNING id
 """
 

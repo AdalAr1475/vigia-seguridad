@@ -26,6 +26,7 @@ import structlog
 from langgraph.graph import END, START, StateGraph
 
 from vigia.config import LLMRole, VigiaConfig
+from vigia.coupling import score_findings
 from vigia.detection.cwe import CweFamilies
 from vigia.detection.decide import R_LEVEL, Decision, check_sample, decide
 from vigia.detection.knowledge import ensure_cwe_embeddings, parse_cwe_catalog, retrieve
@@ -454,7 +455,9 @@ def build_graph(ctx: ScanContext):  # type: ignore[no-untyped-def]  # CompiledSt
                 "latency_ms_p95": _pct([c.latency_ms for c in calls if c.outcome == "ok"], 95),
             },
         }
-        await db.finish_scan(ctx.conn, state["scan_id"], "completed", summary)
+        async with ctx.conn.transaction():
+            await score_findings(ctx.conn, _must(ctx.asset_id, "asset id"), ctx.config)
+            await db.finish_scan(ctx.conn, state["scan_id"], "completed", summary)
         out = ctx.results_dir / "f2" / asset.name / f"{state['scan_id']}.json"
         try:
             out.parent.mkdir(parents=True, exist_ok=True)

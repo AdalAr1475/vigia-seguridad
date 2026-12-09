@@ -91,7 +91,8 @@ check-rules: check-env ## Validate Suricata and Falco rule files with the pinned
 	  falco -V /etc/falco/falco_rules.yaml -V /etc/falco/rules.d/vigia_rules.yaml
 
 e2e: check-env ## End-to-end tests driven from the host (needs `make up` and `make sync-catalogs`)
-	$(UV) run pytest -m e2e tests/e2e
+	$(UV) run pytest -m e2e tests/e2e --ignore=tests/e2e/test_f5_coupling.py
+	$(DC) --profile test run --rm --no-deps -e VIGIA_F5_LIVE=1 testrunner pytest tests/e2e/test_f5_coupling.py
 
 migrate: check-env ## Apply database migrations (Alembic, one-shot service)
 	$(DC) build migrate

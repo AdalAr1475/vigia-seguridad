@@ -18,6 +18,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict
 
 from vigia.config import load_config
+from vigia.coupling import Correlation, correlate
 from vigia.inventory import load_protected_assets
 from vigia.response.fastpath import decide, load_catalog, load_map
 
@@ -73,8 +74,8 @@ async def process(conn: psycopg.AsyncConnection, alert_id: UUID) -> UUID | None:
         if existing:
             incident_id = existing[0]
             await conn.execute(
-                "UPDATE incidents SET window_start=LEAST(window_start,%s),window_end=GREATEST(window_end,%s),"
-                "priority=GREATEST(COALESCE(priority,0),%s) WHERE id=%s", (ts, ts, confidence, incident_id)
+                "UPDATE incidents SET window_start=LEAST(window_start,%s),window_end=GREATEST(window_end,%s) "
+                "WHERE id=%s", (ts, ts, incident_id)
             )
         else:
             report = {"nist_800_61r3": {"detection": {"first_observed": ts.isoformat(),
@@ -89,7 +90,7 @@ async def process(conn: psycopg.AsyncConnection, alert_id: UUID) -> UUID | None:
         await conn.execute("INSERT INTO incident_alerts(incident_id,alert_id) VALUES (%s,%s) ON CONFLICT DO NOTHING",
                            (incident_id, alert_id))
         records = await (await conn.execute(
-            "SELECT a.id,a.ts,a.raw_evidence_id,a.fields->>'src_ip' FROM incident_alerts ia "
+            "SELECT a.id,a.ts,a.raw_evidence_id,a.fields->>'src_ip',a.confidence FROM incident_alerts ia "
             "JOIN alerts a ON a.id=ia.alert_id WHERE ia.incident_id=%s ORDER BY a.ts,a.id", (incident_id,)
         )).fetchall()
         findings = await (await conn.execute(
@@ -98,10 +99,20 @@ async def process(conn: psycopg.AsyncConnection, alert_id: UUID) -> UUID | None:
         )).fetchall()
         analysis = {"asset": asset, "finding_ids": [str(f[0]) for f in findings],
                     "timeline": [{"alert_id": str(a), "observed_at": t.isoformat(), "evidence_id": e,
-                                  "src_ip": ip} for a, t, e, ip in records]}
+                                  "src_ip": ip} for a, t, e, ip, _ in records]}
+        coupling: Correlation = await correlate(conn, asset_id, attack_id, config) if asset_id else {
+            "matches": [], "variants": [], "recommended_playbooks": []
+        }
+        analysis["coupling"] = coupling
+        u1, u2, u3 = config.weights_incident
+        q = max(item[4] for item in records)
+        peak = max((m["priority"] for m in coupling["matches"]), default=0)
+        priority = min(1.0, u1 * q + u2 * peak + u3 * (criticality or 0))
         await conn.execute(
-            "UPDATE incidents SET report_json=jsonb_set(report_json,'{nist_800_61r3,analysis}',%s) WHERE id=%s",
-            (Jsonb(analysis), incident_id)
+            "UPDATE incidents SET priority=CASE WHEN jsonb_path_exists(report_json,"
+            "'$.investigations.*.injection_evidence_id') THEN 1 ELSE %s END, "
+            "report_json=jsonb_set(report_json,'{nist_800_61r3,analysis}',%s) WHERE id=%s",
+            (priority, Jsonb(analysis), incident_id)
         )
         if asset_id is None:
             return None

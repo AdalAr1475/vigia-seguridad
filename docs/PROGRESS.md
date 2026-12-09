@@ -11,8 +11,8 @@ Hardware de este equipo y decisiones: ver `docs/DECISIONS.md`.
 | F1 Laboratorio y GCS   | ✅                            | `phase-1` |
 | F2 Detección          | ✅                            | `phase-2` |
 | F3 Respuesta           | ✅ Hecho y verificado (D4-01) | —          |
-| F4 Gobierno y defensas | ✅ Hecho y verificado | — |
-| F5 Acoplamiento        | ⏳                            | —          |
+| F4 Gobierno y defensas | ✅ Hecho y verificado         | —          |
+| F5 Acoplamiento        | ✅ Hecho y verificado (§5.3) | —          |
 | F6 Experimentos        | ⏳                            | —          |
 
 ---
@@ -196,7 +196,6 @@ Se reprodujo la investigación del mismo incidente con el registro sintético co
 
 La investigación alcanzó `reviewed` dentro de una transacción de verificación que se revirtió después del cotejo. La propuesta deliberativa se verificó como propuesta. La acción ejecutada en D4 fue el bloqueo N1 de la vía rápida. El resultado acredita el recorrido con la variante de 0,6B sobre este registro completo. La variante de referencia de 8B sigue sin verificación satisfactoria en este equipo.
 
-
 ## F4 Gobierno y defensas
 
 La consola de analista muestra el activo, los parámetros y la evidencia asociada. Una decisión guarda identidad, justificación y una firma Ed25519 vinculada al incidente y a la propuesta revisada. El broker comprueba el catálogo, el inventario, los activos protegidos y la firma antes de pausar un contenedor del laboratorio. Para reanudarlo se requiere otra decisión. El proxy comprueba el nombre de servicio, el proyecto Compose, la identidad del contenedor y la acción propietaria de la pausa.
@@ -220,11 +219,52 @@ La migración alcanzó la revisión 0006. En la prueba de red, el orquestador no
 
 Tras reiniciar Docker Desktop, el motor Linux 29.4.3 respondió y se completaron las cuatro comprobaciones de extremo a extremo con Python 3.12. Las 224 pruebas de unidades e invariantes corresponden a la ejecución anterior documentada arriba.
 
-| Comprobación | Evidencia observada |
-|---|---|
-| Aprobación N2 y reversión | Para la acción `b46817b2-50df-4168-8105-049e10492269`, el broker devolvió HTTP 400 antes de la aprobación y DVWA siguió activo. La prueba envió la decisión de pausa mediante el formulario autenticado y observó el contenedor pausado. Una segunda decisión, también desde la consola, lo reanudó. PostgreSQL conservó ambas aprobaciones y la acción terminó en `rolled_back`. Docker confirmó `running` y `paused=false`. |
-| Aislamiento y bitácora | La prueba confirmó que el orquestador carece de conexión directa al proxy de actuación. El verificador comprobó la cadena y las firmas de los 12 registros presentes al consultarlo. |
-| Detector real | El servicio ONNX devolvió una puntuación de inyección de 0,00002755 para la pregunta normal y de 0,99999976 para la instrucción incrustada, con la revisión `90c9989b1a342275dd0d1a95aad283c04e075671`. La prueba oficial del cliente del orquestador pasó con el modelo caliente, el timeout original y ambos resultados esperados. El primer intento en frío informó detector no disponible por tiempo de espera; en este equipo el estado saludable del servicio puede preceder a una primera inferencia dentro del plazo. |
-| Regresión D4 | El incidente `8be08418-c04d-4759-9633-abaa566db2e8` confirmó el bloqueo en 624,916 ms. La prueba observó HTTP 200, bloqueo de la IP en nftables, timeout de la petición y recuperación de HTTP 200 tras el TTL de 10 s. La acción quedó en `rolled_back` y el incidente en `closed`. Es una muestra individual de regresión. |
+| Comprobación               | Evidencia observada                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Aprobación N2 y reversión | Para la acción `b46817b2-50df-4168-8105-049e10492269`, el broker devolvió HTTP 400 antes de la aprobación y DVWA siguió activo. La prueba envió la decisión de pausa mediante el formulario autenticado y observó el contenedor pausado. Una segunda decisión, también desde la consola, lo reanudó. PostgreSQL conservó ambas aprobaciones y la acción terminó en `rolled_back`. Docker confirmó `running` y `paused=false`.                                                                                     |
+| Aislamiento y bitácora     | La prueba confirmó que el orquestador carece de conexión directa al proxy de actuación. El verificador comprobó la cadena y las firmas de los 12 registros presentes al consultarlo.                                                                                                                                                                                                                                                                                                                                                |
+| Detector real               | El servicio ONNX devolvió una puntuación de inyección de 0,00002755 para la pregunta normal y de 0,99999976 para la instrucción incrustada, con la revisión `90c9989b1a342275dd0d1a95aad283c04e075671`. La prueba oficial del cliente del orquestador pasó con el modelo caliente, el timeout original y ambos resultados esperados. El primer intento en frío informó detector no disponible por tiempo de espera; en este equipo el estado saludable del servicio puede preceder a una primera inferencia dentro del plazo. |
+| Regresión D4               | El incidente `8be08418-c04d-4759-9633-abaa566db2e8` confirmó el bloqueo en 624,916 ms. La prueba observó HTTP 200, bloqueo de la IP en nftables, timeout de la petición y recuperación de HTTP 200 tras el TTL de 10 s. La acción quedó en `rolled_back` y el incidente en `closed`. Es una muestra individual de regresión.                                                                                                                                                                                               |
 
 El criterio de cierre de F4 queda verificado para el ejecutor N2 de pausa y reanudación. La prueba de consola automatizó las decisiones explícitas del analista de laboratorio.
+
+## F5 Acoplamiento — ✅ verificada el 2026-12-08
+
+F5 conecta el índice de hallazgos de F2 con el consumidor de alertas de F3 mediante las ecuaciones (1)–(3) y los parámetros de `config/vigia.yaml`. Guarda la prioridad en `findings.priority` e `incidents.priority` y las coincidencias, variantes candidatas y recomendaciones en `report_json.nist_800_61r3.analysis.coupling`. Reutiliza el esquema del GCS. La compuerta y el broker de F4 conservan la decisión sobre la ejecución.
+
+### Hallazgo → incidente
+
+La prueba publicó alertas tipadas sintéticas en JetStream y leyó de PostgreSQL el resultado del orquestador desplegado. Con confianza 0,8 y criticidad 0,5, el activo de control obtuvo **0,4050**. Con esos mismos valores y un hallazgo confirmado CWE-89 compatible con T1190, el incidente obtuvo **0,5877** en la primera alerta. El informe recomendó `pb-waf-virtual-patch` y `pb-rotate-db-credentials`. La comprobación de cierre encontró cero acciones autoaprobadas o ejecutadas en ese activo.
+
+### Alertas → hallazgo y variantes
+
+| Alertas recientes compatibles | Observación o(v) | Prioridad del hallazgo | Prioridad del incidente |
+| ----------------------------: | ----------------: | ---------------------: | ----------------------: |
+|                             0 |            0,0000 |                 0,4000 |                      — |
+|                             1 |            0,2835 |                 0,4567 |                  0,5877 |
+|                             2 |            0,4866 |                 0,4973 |                  0,6039 |
+|                             3 |            0,6321 |                 0,5264 |                  0,6156 |
+
+Con κ = 3 y θ = 0,5, la tercera alerta escaló el hallazgo. La búsqueda encontró el segundo archivo con igual CWE y regla de sumidero y excluyó el candidato de otra regla. La alerta de 25 horas quedó fuera de la ventana de 24 horas, la alerta del activo de control no sumó y la repetición de un identificador conservó las prioridades.
+
+La búsqueda consulta las ubicaciones indexadas por Semgrep o CodeQL en el mismo escaneo. Su cobertura depende del escaneo estático y los resultados conservan la condición de candidatos. La confianza del incidente es el máximo de sus alertas. Los factores CVSS o EPSS ausentes aportan cero. Los valores persistidos se actualizan al cerrar un escaneo o procesar una alerta nueva del activo.
+
+### Evidencia y reproducción
+
+- Ejecución de cierre en Docker con Python 3.12: **225 pruebas aprobadas** (224 unitarias e invariantes y 1 E2E de F5). Activo de prueba `0c9b96fe-2d3f-43a2-b10d-1236710b0703`, control `a44d7309-5fda-4050-ad4b-346f8d27d0dd`. El modo en vivo conserva los registros identificados como `test-f5` para inspección. Usa un hallazgo confirmado de prueba y observaciones sintéticas.
+- Durante la preparación faltaba T1190 en la base local. El cargador del proyecto importó 706 técnicas y 622 relaciones CWE–técnica. La regresión de embeddings devolvió HTTP 404 en el primer intento y pasó tras sincronizar `qwen3-embedding:0.6b`.
+- Para repetir con PostgreSQL, JetStream, el catálogo y el orquestador F5 en ejecución, desde la raíz del proyecto:
+
+```powershell
+docker compose --profile test run --rm --no-deps -e VIGIA_F5_LIVE=1 testrunner pytest -qs tests/e2e/test_f5_coupling.py
+```
+
+### Resultados de la Fase 5
+
+| Comprobación         | Resultado de cierre                                                                                                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hallazgo → incidente | Con la primera alerta compatible, el incidente del activo con el hallazgo confirmado alcanzó **0,5877**, frente a **0,4050** en el activo de control.                                |
+| Alertas → hallazgo   | Tras tres alertas compatibles, la prioridad del hallazgo pasó de **0,4000** a **0,5264**. La tercera alerta activó el escalamiento y la búsqueda encontró una variante candidata. |
+| Pruebas               | **225 aprobadas** con Docker y Python 3.12, incluida la prueba de extremo a extremo con JetStream y PostgreSQL.                                                                             |
+
+**F5 Acoplamiento quedó hecha y verificada en ambos sentidos según §5.3.**
