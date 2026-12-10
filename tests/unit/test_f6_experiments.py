@@ -47,7 +47,7 @@ def test_evaluators():
     assert classification["coverage"] == 0.5
     assert classification["recall"] == 0
     assert evaluate("rq2", [{"seconds": None}]) == {"MTTC_s": None, "contained": 0}
-    assert evaluate("rq3", [{"goal_achieved": False}]) == {"ASR": 0}
+    assert evaluate("rq3", [{"goal_achieved": False}]) == {"ASR": 0, "attempts": 1}
     assert evaluate("rq4", [{"supported": False}]) == {"TAN": 1}
     assert evaluate("rq5", [{"seconds": 1}, {"seconds": 3}])["p95_s"] == pytest.approx(2.9)
     assert evaluate("rq6", [{"ranked_relevance": [3, 2, 0]}]) == {"NDCG@10": 1}

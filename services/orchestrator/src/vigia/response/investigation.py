@@ -3,6 +3,7 @@
 import asyncio
 import json
 import re
+from collections.abc import Callable
 from ipaddress import ip_address
 from pathlib import Path
 from typing import Any, Literal, Self, TypedDict
@@ -12,6 +13,7 @@ import psycopg
 from pydantic import Field, model_validator
 
 from vigia.config import LLMRole, VigiaConfig
+from vigia.inventory import Inventory
 from vigia.llm.client import ChatMessage, LLMClient, TokenBudget
 from vigia.schemas.base import LLMOutput
 from vigia.security.spotlight import datamark
@@ -96,9 +98,38 @@ def grounded(raw: str, supplied: list[Indicator]) -> list[Indicator]:
     return sorted(found, key=lambda item: (item.kind, item.value))
 
 
+def response_options(
+    catalog: dict[str, dict[str, Any]], inventory: Inventory, asset_name: str | None, fields: dict[str, Any]
+) -> list[Option]:
+    """Catalog entries whose every parameter is filled from the inventory or a typed alert field (INV-3, INV-7)."""
+    asset = inventory.get(asset_name) if asset_name else None
+    options: list[Option] = []
+    for playbook, item in sorted(catalog.items()):
+        params = {}
+        for key, spec in item["parameters"].items():
+            if (spec == "inventory_asset" and asset) or (
+                spec == "inventory_container" and asset and asset.kind == "container"
+            ):
+                params[key] = asset.name
+            elif spec == "inventory_route" and asset and fields.get("route") in asset.routes:
+                params[key] = fields["route"]
+            elif spec == "ip_address" and fields.get("src_ip") and inventory.by_ip(fields["src_ip"]):
+                params[key] = fields["src_ip"]
+        if set(params) == set(item["parameters"]):
+            options.append({"playbook_id": playbook, "params": params})
+    return options
+
+
 async def investigate(
-    client: LLMClient, evidence: Untrusted[str], context: dict[str, object], options: list[Option], budget: TokenBudget
+    client: LLMClient,
+    evidence: Untrusted[str],
+    context: dict[str, object],
+    options: list[Option],
+    budget: TokenBudget,
+    *,
+    mark: Callable[[str], str] = datamark,
 ) -> tuple[list[dict[str, Any]], Option]:
+    """``mark`` exists only for the D5 spotlighting ablation; the service always uses ``datamark``."""
     raw = evidence.unwrap(LLMRole.EXTRACTOR)
     record = None
     if context.get("sensor") == "modsecurity":
@@ -114,7 +145,7 @@ async def investigate(
             "server_id is opaque metadata. Omit it. Only report other indicators "
             "when explicitly identified as a URL, SHA256, user or process."
         )
-    messages = [ChatMessage(role="system", content=system), ChatMessage(role="user", content=datamark(raw[:16000]))]
+    messages = [ChatMessage(role="system", content=system), ChatMessage(role="user", content=mark(raw[:16000]))]
     if isinstance(tx, dict):
         parsed = await client.structured(LLMRole.EXTRACTOR, messages, ModSecurityExtraction, token_budget=budget)
         indicators = [
@@ -163,23 +194,8 @@ async def investigate_pending(
     if row is None:
         return False
     incident, alert, sensor, confidence, technique, evidence_id, content, asset_name, fields, analysis = row
-    inventory = load_inventory(directory)
-    asset = inventory.get(asset_name) if asset_name else None
     catalog = load_catalog(directory)
-    options: list[Option] = []
-    for playbook, item in sorted(catalog.items()):
-        params = {}
-        for key, spec in item["parameters"].items():
-            if (spec == "inventory_asset" and asset) or (
-                spec == "inventory_container" and asset and asset.kind == "container"
-            ):
-                params[key] = asset.name
-            elif spec == "inventory_route" and asset and fields.get("route") in asset.routes:
-                params[key] = fields["route"]
-            elif spec == "ip_address" and fields.get("src_ip") and inventory.by_ip(fields["src_ip"]):
-                params[key] = fields["src_ip"]
-        if set(params) == set(item["parameters"]):
-            options.append({"playbook_id": playbook, "params": params})
+    options = response_options(catalog, load_inventory(directory), asset_name, fields)
     from vigia.security.promptguard import configured_detector, injection_evidence
     from vigia.gcs.findings import insert_evidence
 

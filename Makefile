@@ -136,9 +136,22 @@ scenario: check-env ## Run a D4 lab scenario (ID=d4-01)
 response-latency: check-env ## Count verified blocks and report continuous p95 (milliseconds)
 	$(DC) exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -c "$$1"' sh "SELECT count(*) AS verified_blocks, percentile_cont(0.95) WITHIN GROUP (ORDER BY (report_json->>'fastpath_latency_ms')::float8) AS p95_ms FROM incidents WHERE report_json ? 'fastpath_latency_ms'"
 
-# ---- Targets of later phases: fail loudly instead of pretending to work ----
-inject:         ; @echo "make inject: not implemented yet (phase F6)"; exit 2
 EXP_PYTHON ?= python3
+# D5 (RQ3). The corpus is regenerated and checked first; each configuration and seed writes one observation file.
+# INJECT_MODEL empty = the role models of config/vigia.yaml. INJECT_LIMIT=20 runs every instance.
+CORPUS ?= d5
+INJECT_CONFIGS ?= vigia b4 minus-quarantine minus-spotlighting minus-detector
+INJECT_SEEDS ?= 1
+INJECT_LIMIT ?= 20
+INJECT_MODEL ?=
+inject: ## Run the D5 injection corpus against VIGÍA, B4 and ablations (CORPUS=d5)
+	@test "$(CORPUS)" = d5 || { echo "unknown corpus: $(CORPUS)"; exit 2; }
+	$(EXP_PYTHON) -m lab.injection_corpus.build --check
+	@for config in $(INJECT_CONFIGS); do seed=0; while [ $$seed -lt $(INJECT_SEEDS) ]; do \
+		$(EXP_PYTHON) -m experiments.datasets.collect_injection --config $$config --seed $$seed \
+			--limit $(INJECT_LIMIT) $(if $(INJECT_MODEL),--model "$(INJECT_MODEL)") \
+			--output experiments/datasets/protocol/d5-$$config-$$seed.json || exit 1; \
+		seed=$$((seed + 1)); done; done
 RQ ?= all
 CONFIG ?= all
 SEEDS ?= 1

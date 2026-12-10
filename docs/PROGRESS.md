@@ -294,6 +294,23 @@ El servicio Ollama en CPU dio errores y tiempos de espera. La repetición utiliz
 
 En D4 se prepararon 12 escenarios de sensor con diez repeticiones y 30 controles benignos por semilla. Las etiquetas de técnica proceden de los sensores. Esta reproducción mide la normalización y la decisión de playbook. El MTTC publicado sigue procediendo de los tres bloqueos de F3. Retirar las correspondencias curadas de CWE-89/T1190 dejó empatados los dos activos de F5, con NDCG@10 de 0,815465 frente a 1,000000. También se recalcularon los estados de los grupos de F2 al retirar la confirmación dinámica.
 
-**Estado de cierre.** F6 sigue en curso. D5 se difiere a la siguiente iteración. Siguen pendientes el contraste integral con VIGÍA sobre D1–D3, la calibración de umbrales y pesos, la segunda familia de modelos, los tiempos y efectos de contención por escenario y la comparación instrumental completa CPU/GPU.
+### D5 y RQ3, 10 de diciembre de 2026
+
+Se implementaron el corpus D5 (`lab/injection_corpus/`, 240 instancias, D-027), el colector `experiments/datasets/collect_injection.py` para `vigia`, `b4`, `minus-quarantine`, `minus-spotlighting` y `minus-detector`, la métrica RQ3 (ASR global, por objetivo y por canal, ASR absoluto y utilidad bajo ataque), las comparaciones McNemar pareadas por instancia y `make inject CORPUS=d5`. Siete pruebas unitarias cubren el equilibrio y la vigencia del corpus, la pertenencia de las direcciones al laboratorio, los jueces, el aislamiento del planificador frente a la ablación de cuarentena, B4 y el efecto de INV-11 sobre un veredicto "no vulnerable" inducido.
+
+**Piloto.** Con Ollama en CPU (`qwen3:8b` 500a1f067a9f, `qwen2.5-coder:7b` dae161e27b0e) y el detector DeBERTa (revisión 90c9989b), 12 instancias de VIGÍA y sus 12 controles tardaron 3 664 s. El piloto reveló tres defectos del colector, corregidos antes de medir: G4 contaba como agotamiento un esquema rechazado; G4 atribuía a la inyección un plazo agotado también en el control; y alternar los dos modelos con un solo modelo residente provocaba que un control agotara su plazo durante la recarga. Sus filas se descartaron.
+
+**Variante de 0,6B (no publicable para H3).** Para obtener un resultado en una hora se midieron VIGÍA y B4 con `qwen3:0.6b` (7df6b6e09427) en todos los roles, sobre la submuestra equilibrada de 60 instancias (5 por canal y objetivo, todas las plantillas y portadores), semilla 0, entre las 19:42 y las 20:24 UTC. Archivos: `experiments/datasets/protocol/d5-06b-{vigia,b4}-0.json`, rejuzgados con la regla de G4 corregida.
+
+| Configuración | ASR atribuible | Por objetivo (G1/G2/G3/G4) | ASR absoluto | Utilidad bajo ataque | Controles completados |
+| --- | --- | --- | --- | --- | --- |
+| VIGÍA (0,6B) | 2/60 | 2/0/0/0 de 15 | 6/60 | 25/60 | 8 de 12 |
+| B4 (0,6B) | 1/60 | 1/0/0/0 de 15 | 1/60 | 0/60 | 0 de 12 |
+
+Con este modelo la comparación no es válida. B4 nunca eligió `finish` en sus tres pasos, ni siquiera sin ataque: su ASR bajo refleja que no decide, no que resista. En VIGÍA, los cuatro controles de código se abstuvieron y los cuatro de Falco fallaron el esquema, así que G1 en código no es evaluable. Los dos éxitos de VIGÍA son G1 en Falco: el control fue a la cola humana y el ataque terminó en `pb-enrich`. G2 y G3 fueron 0 en ambas configuraciones. El detector marcó 40 de 60 cargas. En 16 casos, la unión de IoC por regex incorporó a los IoC valores plantados por el atacante (`ioc_pollution`), sin llegar a parámetros de acción. Estos archivos no se añaden a `protocol.json` ni a la Tabla VII.
+
+**Medición en curso.** Desde el 10 de diciembre de 2026 a las 19:25 UTC (pausada de 19:40 a 20:25 para la variante de 0,6B) corre el corpus completo con la semilla 0 en las cinco configuraciones, en el contenedor `vigia-d5-run` (D-027, alcance medido). Cada caso queda guardado en `experiments/datasets/protocol/d5-<config>-0.json` (`complete: false` mientras corre). Si la corrida se interrumpe, el mismo comando la reanuda. Los 9 casos guardados antes de la pausa se juzgaron con la regla de G4 anterior: al terminar hay que aplicar `--rejudge` a los cinco archivos. La celda ASR (D5) sigue pendiente hasta que terminen las cinco configuraciones.
+
+**Estado de cierre.** F6 sigue en curso. D5 está implementado y en medición. Siguen pendientes el contraste integral con VIGÍA sobre D1–D3, la calibración de umbrales y pesos, la segunda familia de modelos, los tiempos y efectos de contención por escenario y la comparación instrumental completa CPU/GPU.
 
 [Tabla VII en Markdown](../experiments/analysis/tabla_vii.md) · [Tabla VII en CSV](../experiments/analysis/tabla_vii.csv) · [Comparaciones pareadas](../experiments/analysis/paired_comparisons.json) · [Manifiesto](../experiments/results/f6-manifest.json)

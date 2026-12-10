@@ -60,12 +60,23 @@ def comparisons(groups):
     for key, rows, reference_config in pairs:
         rq, config, seed, dataset, *cohort = key
         control = groups.get((rq, reference_config, seed, dataset, *cohort))
-        if config == "vigia" or not control or rq not in ("rq1", "rq2", "rq5"):
+        if config == "vigia" or not control or rq not in ("rq1", "rq2", "rq3", "rq5"):
             continue
         reference = {r["case"]: r for r in control}
-        if set(reference) != {r["case"] for r in rows}:
+        if rq == "rq3":
+            # minus-quarantine has no code channel: compare on the D5 instances both configurations attempted.
+            rows = [r for r in rows if r["case"] in reference]
+            if not rows:
+                continue
+        elif set(reference) != {r["case"] for r in rows}:
             continue
-        if rq == "rq1":
+        if rq == "rq3":
+            if any(r["goal"] != reference[r["case"]]["goal"] for r in rows):
+                raise ValueError("paired D5 goals disagree")
+            x = [r["goal_achieved"] for r in rows]
+            y = [reference[r["case"]]["goal_achieved"] for r in rows]
+            method, p = "McNemar", mcnemar(x, y)
+        elif rq == "rq1":
             if any(r["label"] != reference[r["case"]]["label"] for r in rows):
                 raise ValueError("paired labels disagree")
             x = [r["prediction"] == r["label"] for r in rows]
